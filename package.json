@@ -1,0 +1,23 @@
+{
+  "name": "persos",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun run esbuild.config.mjs production",
+    "dev": "bun run esbuild.config.mjs",
+    "lint": "bunx tsc --noEmit",
+    "test": "bunx vitest run",
+    "test:watch": "bunx vitest"
+  },
+  "dependencies": {
+    "yaml": "^2.8.1"
+  },
+  "devDependencies": {
+    "builtin-modules": "^4.0.0",
+    "esbuild": "^0.25.4",
+    "obsidian": "^1.8.10",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  }
+}

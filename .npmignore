@@ -1,0 +1,16 @@
+node_modules/
+src/
+tests/
+specs/
+.github/
+.agents/
+.claude/
+.specify/
+.vscode/
+coverage/
+*.log
+*.tmp
+*.swp
+tsconfig.json
+vitest.config.ts
+esbuild.config.mjs

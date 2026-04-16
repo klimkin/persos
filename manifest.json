@@ -1,0 +1,9 @@
+{
+  "id": "persos",
+  "name": "PersOS",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Vault-native daily wellbeing check-ins and PersOS diagnostics for Obsidian.",
+  "author": "klimk",
+  "isDesktopOnly": false
+}

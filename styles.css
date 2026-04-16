@@ -1,0 +1,131 @@
+:root {
+  --persos-border: color-mix(in srgb, var(--background-modifier-border) 80%, transparent);
+  --persos-surface: color-mix(in srgb, var(--background-primary) 88%, var(--background-secondary) 12%);
+  --persos-accent: var(--interactive-accent);
+  --persos-gap: 0.75rem;
+}
+
+.persos-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--persos-gap);
+}
+
+.persos-card {
+  border: 1px solid var(--persos-border);
+  border-radius: 14px;
+  padding: 0.9rem;
+  background: linear-gradient(180deg, var(--persos-surface), var(--background-secondary));
+}
+
+.persos-card h3,
+.persos-card h4,
+.persos-card p {
+  margin: 0;
+}
+
+.persos-grid {
+  display: grid;
+  gap: var(--persos-gap);
+}
+
+.persos-grid.metrics {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.persos-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.persos-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  background: color-mix(in srgb, var(--persos-accent) 18%, transparent);
+  color: var(--text-normal);
+}
+
+.persos-score-buttons {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.persos-score-button,
+.persos-action-row button,
+.persos-inline-button {
+  border-radius: 10px;
+}
+
+.persos-score-button.is-selected {
+  border-color: var(--persos-accent);
+  background: color-mix(in srgb, var(--persos-accent) 20%, transparent);
+}
+
+.persos-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+
+.persos-muted {
+  color: var(--text-muted);
+}
+
+.persos-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.persos-list-item {
+  border: 1px solid var(--persos-border);
+  border-radius: 10px;
+  padding: 0.7rem;
+}
+
+.persos-detail {
+  border-top: 1px solid var(--persos-border);
+  padding-top: 0.75rem;
+}
+
+.persos-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.persos-empty {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  border: 1px dashed var(--persos-border);
+  border-radius: 14px;
+}
+
+.persos-story-input textarea {
+  width: 100%;
+  min-height: 10rem;
+}
+
+.persos-settings-block {
+  border-top: 1px solid var(--persos-border);
+  padding-top: 1rem;
+  margin-top: 1rem;
+}
+
+@media (max-width: 640px) {
+  .persos-score-buttons {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .persos-action-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

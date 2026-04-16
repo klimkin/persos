@@ -16,6 +16,8 @@ is scaffolded.
 
 ```bash
 bun install
+bun run lint
+bun run test
 bun run build
 ```
 
@@ -94,6 +96,12 @@ for the plugin folder.
    - verdict follows the `±0.5` rule
    - creating a second intervention before 7 post days triggers a
      warning
+
+## Validation Commands
+
+- `bun run lint`
+- `bun run test`
+- `bun run build`
 
 ## Regression Checks
 

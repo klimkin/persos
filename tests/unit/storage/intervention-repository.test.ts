@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+import { VaultRepository } from "../../../src/storage/vault-repository";
+import { DEFAULT_REGISTRY } from "../../../src/domain/definitions";
+import { makeIntervention } from "../../fixtures/daily-entry-fixtures";
+
+class FakeVault {
+  private readonly files = new Map<string, string>();
+
+  getFiles() {
+    return [...this.files.keys()].map((path) => ({ path }));
+  }
+
+  getAbstractFileByPath(path: string) {
+    if (!this.files.has(path)) {
+      return null;
+    }
+    return { path };
+  }
+
+  async createFolder() {}
+
+  async read(file: { path: string }) {
+    return this.files.get(file.path) ?? "";
+  }
+
+  async create(path: string, payload: string) {
+    this.files.set(path, payload);
+  }
+
+  async modify(file: { path: string }, payload: string) {
+    this.files.set(file.path, payload);
+  }
+}
+
+describe("VaultRepository interventions", () => {
+  it("persists and reloads intervention notes", async () => {
+    const app = { vault: new FakeVault() } as unknown as ConstructorParameters<typeof VaultRepository>[0];
+    const repository = new VaultRepository(app, () => DEFAULT_REGISTRY);
+    await repository.saveIntervention(makeIntervention("2026-04-15"));
+    const interventions = await repository.listInterventions();
+    expect(interventions).toHaveLength(1);
+    expect(interventions[0]?.meta.targetBucketId).toBe("recovery-bound");
+  });
+});

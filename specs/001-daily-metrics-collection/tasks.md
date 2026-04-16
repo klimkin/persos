@@ -24,11 +24,11 @@
 
 **Purpose**: Initialize the Bun-based Obsidian plugin workspace and baseline build tooling.
 
-- [ ] T001 Create Bun project manifest and scripts in `package.json`
-- [ ] T002 [P] Configure TypeScript and Vitest in `tsconfig.json` and `vitest.config.ts`
-- [ ] T003 [P] Configure Obsidian plugin bundling in `esbuild.config.mjs`
-- [ ] T004 Create plugin metadata and base stylesheet in `manifest.json` and `styles.css`
-- [ ] T005 Create initial plugin entrypoint and source/test folder scaffolding in `main.ts`, `src/`, `tests/unit/`, and `tests/fixtures/`
+- [X] T001 Create Bun project manifest and scripts in `package.json`
+- [X] T002 [P] Configure TypeScript and Vitest in `tsconfig.json` and `vitest.config.ts`
+- [X] T003 [P] Configure Obsidian plugin bundling in `esbuild.config.mjs`
+- [X] T004 Create plugin metadata and base stylesheet in `manifest.json` and `styles.css`
+- [X] T005 Create initial plugin entrypoint and source/test folder scaffolding in `main.ts`, `src/`, `tests/unit/`, and `tests/fixtures/`
 
 ---
 
@@ -38,14 +38,14 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T006 Create stable identity helpers and diagnostic definition types in `src/domain/ids.ts` and `src/domain/definitions.ts`
-- [ ] T007 [P] Create persisted note domain models in `src/domain/daily-entry.ts` and `src/domain/intervention.ts`
-- [ ] T008 [P] Implement plugin settings and definition registry persistence in `src/storage/settings-store.ts` and `src/storage/definition-store.ts`
-- [ ] T009 [P] Implement frontmatter parsing and serialization for both note contracts in `src/storage/frontmatter-codec.ts`
-- [ ] T010 Implement vault read/write/query flows for daily entries and interventions in `src/storage/vault-repository.ts`
-- [ ] T011 [P] Add foundational unit coverage for stable IDs, definitions, and frontmatter round-trips in `tests/unit/domain/definitions.test.ts` and `tests/unit/storage/frontmatter-codec.test.ts`
-- [ ] T012 Implement plugin bootstrap, command wiring shell, and view registration shell in `main.ts`, `src/plugin/lifecycle.ts`, `src/plugin/commands.ts`, and `src/plugin/view-registry.ts`
-- [ ] T013 [P] Add shared fixture builders for daily-entry and intervention notes in `tests/fixtures/daily-entry-fixtures.ts` and `tests/fixtures/intervention-fixtures.ts`
+- [X] T006 Create stable identity helpers and diagnostic definition types in `src/domain/ids.ts` and `src/domain/definitions.ts`
+- [X] T007 [P] Create persisted note domain models in `src/domain/daily-entry.ts` and `src/domain/intervention.ts`
+- [X] T008 [P] Implement plugin settings and definition registry persistence in `src/storage/settings-store.ts` and `src/storage/definition-store.ts`
+- [X] T009 [P] Implement frontmatter parsing and serialization for both note contracts in `src/storage/frontmatter-codec.ts`
+- [X] T010 Implement vault read/write/query flows for daily entries and interventions in `src/storage/vault-repository.ts`
+- [X] T011 [P] Add foundational unit coverage for stable IDs, definitions, and frontmatter round-trips in `tests/unit/domain/definitions.test.ts` and `tests/unit/storage/frontmatter-codec.test.ts`
+- [X] T012 Implement plugin bootstrap, command wiring shell, and view registration shell in `main.ts`, `src/plugin/lifecycle.ts`, `src/plugin/commands.ts`, and `src/plugin/view-registry.ts`
+- [X] T013 [P] Add shared fixture builders for daily-entry and intervention notes in `tests/fixtures/daily-entry-fixtures.ts` and `tests/fixtures/intervention-fixtures.ts`
 
 **Checkpoint**: Foundation ready. User story implementation can now begin in priority order.
 
@@ -59,16 +59,16 @@
 
 ### Tests for User Story 1
 
-- [ ] T014 [P] [US1] Add session-state and skip/edit logic tests in `tests/unit/domain/checkin-session.test.ts`
-- [ ] T015 [P] [US1] Add daily entry repository round-trip tests in `tests/unit/storage/daily-entry-repository.test.ts`
+- [X] T014 [P] [US1] Add session-state and skip/edit logic tests in `tests/unit/domain/checkin-session.test.ts`
+- [X] T015 [P] [US1] Add daily entry repository round-trip tests in `tests/unit/storage/daily-entry-repository.test.ts`
 
 ### Implementation for User Story 1
 
-- [ ] T016 [P] [US1] Implement check-in session state and navigation helpers in `src/domain/checkin-session.ts`
-- [ ] T017 [US1] Extend daily entry persistence for same-day edit, skipped metrics, and story updates in `src/storage/vault-repository.ts`
-- [ ] T018 [US1] Implement the adaptive daily check-in modal in `src/ui/modals/daily-checkin-modal.ts`
-- [ ] T019 [US1] Wire the start/edit daily check-in command into `src/plugin/commands.ts` and `src/plugin/lifecycle.ts`
-- [ ] T020 [US1] Add check-in modal mobile-safe styling in `styles.css`
+- [X] T016 [P] [US1] Implement check-in session state and navigation helpers in `src/domain/checkin-session.ts`
+- [X] T017 [US1] Extend daily entry persistence for same-day edit, skipped metrics, and story updates in `src/storage/vault-repository.ts`
+- [X] T018 [US1] Implement the adaptive daily check-in modal in `src/ui/modals/daily-checkin-modal.ts`
+- [X] T019 [US1] Wire the start/edit daily check-in command into `src/plugin/commands.ts` and `src/plugin/lifecycle.ts`
+- [X] T020 [US1] Add check-in modal mobile-safe styling in `styles.css`
 
 **Checkpoint**: User Story 1 is fully functional and testable as the MVP data-entry loop.
 
@@ -82,14 +82,14 @@
 
 ### Tests for User Story 2
 
-- [ ] T021 [P] [US2] Add stable-ID rename and reorder tests in `tests/unit/storage/definition-store.test.ts`
+- [X] T021 [P] [US2] Add stable-ID rename and reorder tests in `tests/unit/storage/definition-store.test.ts`
 
 ### Implementation for User Story 2
 
-- [ ] T022 [US2] Extend registry persistence for add/remove/reorder/rename and threshold updates in `src/storage/definition-store.ts` and `src/storage/settings-store.ts`
-- [ ] T023 [US2] Implement the PersOS settings tab for bucket, metric, and signal editing in `src/ui/settings/persos-setting-tab.ts`
-- [ ] T024 [US2] Register the settings tab and definition refresh lifecycle in `src/plugin/lifecycle.ts`
-- [ ] T025 [US2] Update the daily check-in modal to consume live definition changes and threshold settings in `src/ui/modals/daily-checkin-modal.ts`
+- [X] T022 [US2] Extend registry persistence for add/remove/reorder/rename and threshold updates in `src/storage/definition-store.ts` and `src/storage/settings-store.ts`
+- [X] T023 [US2] Implement the PersOS settings tab for bucket, metric, and signal editing in `src/ui/settings/persos-setting-tab.ts`
+- [X] T024 [US2] Register the settings tab and definition refresh lifecycle in `src/plugin/lifecycle.ts`
+- [X] T025 [US2] Update the daily check-in modal to consume live definition changes and threshold settings in `src/ui/modals/daily-checkin-modal.ts`
 
 **Checkpoint**: User Stories 1 and 2 work together with user-customizable instrumentation.
 
@@ -103,16 +103,16 @@
 
 ### Tests for User Story 3
 
-- [ ] T026 [P] [US3] Add bucket rollup and bottleneck tests in `tests/unit/analytics/bucket-rollups.test.ts`
-- [ ] T027 [P] [US3] Add weekly signal aggregation tests in `tests/unit/analytics/dashboard-signal-summary.test.ts`
+- [X] T026 [P] [US3] Add bucket rollup and bottleneck tests in `tests/unit/analytics/bucket-rollups.test.ts`
+- [X] T027 [P] [US3] Add weekly signal aggregation tests in `tests/unit/analytics/dashboard-signal-summary.test.ts`
 
 ### Implementation for User Story 3
 
-- [ ] T028 [P] [US3] Implement bucket averages and bottleneck analytics in `src/analytics/bucket-rollups.ts`
-- [ ] T029 [P] [US3] Extend weekly signal aggregation in `src/analytics/signal-frequency.ts`
-- [ ] T030 [US3] Implement the dashboard leaf view in `src/ui/views/dashboard-view.ts`
-- [ ] T031 [US3] Register the dashboard command, view, and live refresh wiring in `src/plugin/view-registry.ts` and `src/plugin/commands.ts`
-- [ ] T032 [US3] Add responsive dashboard styling in `styles.css`
+- [X] T028 [P] [US3] Implement bucket averages and bottleneck analytics in `src/analytics/bucket-rollups.ts`
+- [X] T029 [P] [US3] Extend weekly signal aggregation in `src/analytics/signal-frequency.ts`
+- [X] T030 [US3] Implement the dashboard leaf view in `src/ui/views/dashboard-view.ts`
+- [X] T031 [US3] Register the dashboard command, view, and live refresh wiring in `src/plugin/view-registry.ts` and `src/plugin/commands.ts`
+- [X] T032 [US3] Add responsive dashboard styling in `styles.css`
 
 **Checkpoint**: The dashboard surfaces current-state insights without reading individual notes.
 
@@ -126,14 +126,14 @@
 
 ### Tests for User Story 4
 
-- [ ] T033 [P] [US4] Add trend window and sustained-low tests in `tests/unit/analytics/trends.test.ts`
+- [X] T033 [P] [US4] Add trend window and sustained-low tests in `tests/unit/analytics/trends.test.ts`
 
 ### Implementation for User Story 4
 
-- [ ] T034 [P] [US4] Implement trend-point generation and sustained-low detection in `src/analytics/trends.ts`
-- [ ] T035 [US4] Implement the trend leaf view with range selectors and inline day details in `src/ui/views/trend-view.ts`
-- [ ] T036 [US4] Register the trend command and view activation flow in `src/plugin/view-registry.ts` and `src/plugin/commands.ts`
-- [ ] T037 [US4] Add trend view styling for mobile-safe timelines in `styles.css`
+- [X] T034 [P] [US4] Implement trend-point generation and sustained-low detection in `src/analytics/trends.ts`
+- [X] T035 [US4] Implement the trend leaf view with range selectors and inline day details in `src/ui/views/trend-view.ts`
+- [X] T036 [US4] Register the trend command and view activation flow in `src/plugin/view-registry.ts` and `src/plugin/commands.ts`
+- [X] T037 [US4] Add trend view styling for mobile-safe timelines in `styles.css`
 
 **Checkpoint**: Trend analysis is independently functional and can be validated with seeded note history.
 
@@ -147,14 +147,14 @@
 
 ### Tests for User Story 5
 
-- [ ] T038 [P] [US5] Add lag-window and support-threshold tests in `tests/unit/analytics/correlations.test.ts`
+- [X] T038 [P] [US5] Add lag-window and support-threshold tests in `tests/unit/analytics/correlations.test.ts`
 
 ### Implementation for User Story 5
 
-- [ ] T039 [P] [US5] Implement lagged correlation heuristics and keyword matching in `src/analytics/correlations.ts`
-- [ ] T040 [US5] Implement the correlation leaf view with collecting-data and no-strong-pattern states in `src/ui/views/correlation-view.ts`
-- [ ] T041 [US5] Register the correlation command, view, and range controls in `src/plugin/view-registry.ts` and `src/plugin/commands.ts`
-- [ ] T042 [US5] Add correlation view styling and keyword filter layout in `styles.css`
+- [X] T039 [P] [US5] Implement lagged correlation heuristics and keyword matching in `src/analytics/correlations.ts`
+- [X] T040 [US5] Implement the correlation leaf view with collecting-data and no-strong-pattern states in `src/ui/views/correlation-view.ts`
+- [X] T041 [US5] Register the correlation command, view, and range controls in `src/plugin/view-registry.ts` and `src/plugin/commands.ts`
+- [X] T042 [US5] Add correlation view styling and keyword filter layout in `styles.css`
 
 **Checkpoint**: Correlation findings are independently explorable after enough note history exists.
 
@@ -168,14 +168,14 @@
 
 ### Tests for User Story 6
 
-- [ ] T043 [P] [US6] Add signal ranking and co-occurrence tests in `tests/unit/analytics/signal-frequency.test.ts`
+- [X] T043 [P] [US6] Add signal ranking and co-occurrence tests in `tests/unit/analytics/signal-frequency.test.ts`
 
 ### Implementation for User Story 6
 
-- [ ] T044 [P] [US6] Extend signal ranking and cluster analytics in `src/analytics/signal-frequency.ts`
-- [ ] T045 [US6] Implement the signal frequency leaf view in `src/ui/views/signal-frequency-view.ts`
-- [ ] T046 [US6] Register the signal frequency command and view activation flow in `src/plugin/view-registry.ts` and `src/plugin/commands.ts`
-- [ ] T047 [US6] Add signal frequency view styling in `styles.css`
+- [X] T044 [P] [US6] Extend signal ranking and cluster analytics in `src/analytics/signal-frequency.ts`
+- [X] T045 [US6] Implement the signal frequency leaf view in `src/ui/views/signal-frequency-view.ts`
+- [X] T046 [US6] Register the signal frequency command and view activation flow in `src/plugin/view-registry.ts` and `src/plugin/commands.ts`
+- [X] T047 [US6] Add signal frequency view styling in `styles.css`
 
 **Checkpoint**: Signal recurrence analysis is independently functional and highlights root-cause patterns.
 
@@ -189,17 +189,17 @@
 
 ### Tests for User Story 7
 
-- [ ] T048 [P] [US7] Add intervention evaluation rule tests in `tests/unit/analytics/interventions.test.ts`
-- [ ] T049 [P] [US7] Add intervention note round-trip tests in `tests/unit/storage/intervention-repository.test.ts`
+- [X] T048 [P] [US7] Add intervention evaluation rule tests in `tests/unit/analytics/interventions.test.ts`
+- [X] T049 [P] [US7] Add intervention note round-trip tests in `tests/unit/storage/intervention-repository.test.ts`
 
 ### Implementation for User Story 7
 
-- [ ] T050 [P] [US7] Implement before/after evaluation analytics and overlap warnings in `src/analytics/interventions.ts`
-- [ ] T051 [US7] Extend vault persistence for intervention notes in `src/storage/vault-repository.ts`
-- [ ] T052 [US7] Implement the intervention capture modal in `src/ui/modals/intervention-modal.ts`
-- [ ] T053 [US7] Implement the intervention tracker leaf view in `src/ui/views/intervention-tracker-view.ts`
-- [ ] T054 [US7] Register intervention commands, tracker view wiring, and refresh hooks in `src/plugin/view-registry.ts`, `src/plugin/commands.ts`, and `src/plugin/lifecycle.ts`
-- [ ] T055 [US7] Add intervention tracker styling in `styles.css`
+- [X] T050 [P] [US7] Implement before/after evaluation analytics and overlap warnings in `src/analytics/interventions.ts`
+- [X] T051 [US7] Extend vault persistence for intervention notes in `src/storage/vault-repository.ts`
+- [X] T052 [US7] Implement the intervention capture modal in `src/ui/modals/intervention-modal.ts`
+- [X] T053 [US7] Implement the intervention tracker leaf view in `src/ui/views/intervention-tracker-view.ts`
+- [X] T054 [US7] Register intervention commands, tracker view wiring, and refresh hooks in `src/plugin/view-registry.ts`, `src/plugin/commands.ts`, and `src/plugin/lifecycle.ts`
+- [X] T055 [US7] Add intervention tracker styling in `styles.css`
 
 **Checkpoint**: The full PersOS loop closes with intervention capture and evaluation.
 
@@ -209,10 +209,10 @@
 
 **Purpose**: Finish cross-story quality, performance, and validation work.
 
-- [ ] T056 [P] Optimize bounded vault scans and refresh invalidation in `src/storage/vault-repository.ts` and `src/plugin/lifecycle.ts`
-- [ ] T057 [P] Finalize plugin metadata, command names, and release scripts in `manifest.json` and `package.json`
-- [ ] T058 [P] Complete manual validation notes and seeded test instructions in `specs/001-daily-metrics-collection/quickstart.md`
-- [ ] T059 Run Bun validation commands and resolve resulting issues in `package.json`, `esbuild.config.mjs`, and `vitest.config.ts`
+- [X] T056 [P] Optimize bounded vault scans and refresh invalidation in `src/storage/vault-repository.ts` and `src/plugin/lifecycle.ts`
+- [X] T057 [P] Finalize plugin metadata, command names, and release scripts in `manifest.json` and `package.json`
+- [X] T058 [P] Complete manual validation notes and seeded test instructions in `specs/001-daily-metrics-collection/quickstart.md`
+- [X] T059 Run Bun validation commands and resolve resulting issues in `package.json`, `esbuild.config.mjs`, and `vitest.config.ts`
 
 ---
 
