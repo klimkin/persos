@@ -364,5 +364,3 @@ The clean version is:
 * **labs / logs = telemetry**
 * **health plan = bottleneck-driven optimization**
 * **supplements = minor targeted patches, not primary architecture**
-
-If you want, I can turn this into a concrete **human top-down dashboard** with buckets, metrics, and a weekly review loop.
