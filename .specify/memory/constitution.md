@@ -72,8 +72,8 @@ optimization strategy.
 
 - **Obsidian API**: Target `minAppVersion` compatible with current
   Android/iOS Obsidian releases.
-- **Build toolchain**: esbuild via Bun (or Node.js). Output is a single
-  `main.js` bundle + `manifest.json` + optional `styles.css`.
+- **Build toolchain**: esbuild via Bun. Output is a single `main.js`
+  bundle + `manifest.json` + optional `styles.css`.
 - **No network calls**: The plugin MUST NOT phone home, fetch remote
   resources, or require internet connectivity. All functionality MUST
   work fully offline.
@@ -86,7 +86,7 @@ optimization strategy.
 ## Development Workflow
 
 - **Language**: TypeScript, compiled with esbuild.
-- **Package manager**: Bun (preferred) or npm.
+- **Package manager**: Bun.
 - **Testing**: Manual testing inside Obsidian (desktop + Android) is the
   primary validation method. Automated unit tests for pure logic
   functions are encouraged but MUST NOT depend on Node.js-only APIs.
