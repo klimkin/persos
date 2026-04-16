@@ -5,96 +5,58 @@ Obsidian.
 
 ## Overview
 
-PersOS is an Obsidian plugin for lightweight daily check-ins, trend
-tracking, signal frequency analysis, lagged correlation hints, and
-single-variable intervention tracking.
-
-The plugin is designed around a few constraints:
-
-- cross-platform Obsidian support, including mobile
-- vault-native Markdown storage
-- no network calls or telemetry
-- lightweight Bun + esbuild build workflow
+PersOS is an Obsidian plugin for lightweight daily check-ins and
+personal pattern tracking. It is built around a simple idea: capture a
+small amount of structured daily data, keep it in your vault as plain
+Markdown, and use that history to spot bottlenecks, trends, and useful
+interventions.
 
 ## Features
 
 - Adaptive daily check-in modal with 1-5 scoring
-- Per-metric signal prompts when scores fall below threshold
+- Signal prompts when a metric scores below threshold
 - Configurable metrics, signals, buckets, and threshold
 - Dashboard, trend, correlation, and signal frequency views
 - Intervention tracker with before/after evaluation
-- Stable internal IDs so renamed metrics keep historical continuity
+- Vault-native Markdown storage with no telemetry
 
-## Development
+## Install In Obsidian
 
-### Prerequisites
-
-- Bun
-- Obsidian
-
-### Install
+1. Build the plugin:
 
 ```bash
 bun install
-```
-
-### Validate
-
-```bash
-bun run lint
-bun run test
 bun run build
 ```
 
-### Plugin Output
+2. Copy or symlink this repository into your vault’s plugin directory:
 
-The build produces:
+```text
+<your-vault>/.obsidian/plugins/persos
+```
+
+3. In Obsidian, enable the plugin:
+
+```text
+Settings → Community Plugins → Reload plugins → Enable "PersOS"
+```
+
+## Data
+
+PersOS stores data as plain Markdown files inside your vault.
+
+- daily check-ins are saved in the configured daily folder
+- interventions are saved in the configured interventions folder
+- no external service is required
+
+## Build Output
+
+The plugin uses:
 
 - `main.js`
 - `manifest.json`
 - `styles.css`
 
-To test inside Obsidian, place or symlink this repository into:
+## Development
 
-```text
-.obsidian/plugins/persos/
-```
-
-Then enable the plugin in Obsidian.
-
-## Repository Layout
-
-```text
-main.ts
-manifest.json
-styles.css
-src/
-tests/
-specs/
-```
-
-Key areas:
-
-- `src/domain/`: definitions, IDs, and check-in state
-- `src/storage/`: settings, frontmatter, and vault persistence
-- `src/analytics/`: bucket rollups, trends, correlations, signals, interventions
-- `src/ui/`: modals, settings tab, and views
-- `src/plugin/`: lifecycle, commands, and view registration
-
-## Spec-Kit Artifacts
-
-This repository keeps the feature design artifacts alongside the code.
-
-Current feature:
-
-- [spec.md](specs/001-daily-metrics-collection/spec.md)
-- [plan.md](specs/001-daily-metrics-collection/plan.md)
-- [tasks.md](specs/001-daily-metrics-collection/tasks.md)
-- [quickstart.md](specs/001-daily-metrics-collection/quickstart.md)
-
-## Notes
-
-- Package manager: Bun
-- Build tool: esbuild
-- Test runner: Vitest
-- Target: Obsidian plugin, mobile-safe and offline-first
+See [DEVELOPMENT.md](DEVELOPMENT.md).
