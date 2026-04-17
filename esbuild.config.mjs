@@ -1,6 +1,9 @@
 import esbuild from "esbuild";
+import { watch } from "node:fs";
+import { copyFile, mkdir } from "node:fs/promises";
 import process from "process";
 import { builtinModules } from "node:module";
+import path from "node:path";
 
 const banner =
   `/*
@@ -10,6 +13,29 @@ if you want to view the source, please visit the github repository of this plugi
 `;
 
 const production = process.argv[2] === "production";
+const repoRoot = process.cwd();
+const distDir = path.join(repoRoot, "dist");
+const staticAssets = ["manifest.json", "styles.css"];
+
+async function copyStaticAsset(asset) {
+  await mkdir(distDir, { recursive: true });
+  await copyFile(path.join(repoRoot, asset), path.join(distDir, asset));
+}
+
+async function copyStaticAssets() {
+  await Promise.all(staticAssets.map((asset) => copyStaticAsset(asset)));
+}
+
+function watchStaticAssets() {
+  for (const asset of staticAssets) {
+    const assetPath = path.join(repoRoot, asset);
+    watch(assetPath, () => {
+      void copyStaticAsset(asset).catch((error) => {
+        console.error(`Failed to copy ${asset}:`, error);
+      });
+    });
+  }
+}
 
 const context = await esbuild.context({
   banner: {
@@ -39,12 +65,15 @@ const context = await esbuild.context({
   target: "es2018",
   treeShaking: true,
   minify: production,
-  outfile: "main.js"
+  outfile: "dist/main.js"
 });
+
+await copyStaticAssets();
 
 if (production) {
   await context.rebuild();
   process.exit(0);
 } else {
   await context.watch();
+  watchStaticAssets();
 }

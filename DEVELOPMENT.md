@@ -31,15 +31,16 @@ Build the plugin first:
 bun run build
 ```
 
-Then place the repo at:
+Then point Obsidian at `dist/`:
 
 ```text
-<your-vault>/.obsidian/plugins/persos
+<your-vault>/.obsidian/plugins/persos -> /path/to/persos/dist
 ```
 
-Use `bun run dev` while Obsidian is open if you want rebuilds on change.
+Use `bun run dev` while Obsidian is open if you want rebuilds on change. It updates
+`dist/main.js` and recopies `manifest.json` and `styles.css`.
 
-Before enabling the plugin, make sure the directory contains:
+Before enabling the plugin, make sure `dist/` contains:
 
 ```text
 main.js
@@ -57,6 +58,7 @@ Settings → Community Plugins → Reload plugins → Enable "PersOS"
 
 ```text
 main.ts
+dist/
 manifest.json
 styles.css
 src/
@@ -87,3 +89,4 @@ bun run build
 - The plugin is intended to work offline
 - User data is stored as Markdown in the vault
 - Avoid Node/Electron-only APIs in plugin code
+- `dist/` is the generated plugin folder that Obsidian should load

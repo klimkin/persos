@@ -2,10 +2,10 @@
   "name": "persos",
   "version": "0.1.0",
   "private": true,
-  "main": "main.js",
+  "main": "dist/main.js",
   "type": "module",
   "scripts": {
-    "build": "bunx tsc --noEmit && bun run esbuild.config.mjs production",
+    "build": "bunx tsc --noEmit && bun run esbuild.config.mjs production && node scripts/verify-dist.mjs",
     "dev": "bun run esbuild.config.mjs",
     "lint": "bunx tsc --noEmit",
     "test": "bunx vitest run",

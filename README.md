@@ -29,13 +29,13 @@ bun install
 bun run build
 ```
 
-2. Place this repo at:
+2. Link or copy `dist/` into your Obsidian plugin folder:
 
 ```text
 <your-vault>/.obsidian/plugins/persos
 ```
 
-You can copy it there or symlink the repo during development.
+During development, this should point to `/path/to/persos/dist`, not the repo root.
 
 3. Confirm the plugin directory contains:
 
