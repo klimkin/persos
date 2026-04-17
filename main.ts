@@ -1,1 +1,1 @@
-export { PersosPlugin as default } from "./src/plugin/lifecycle";
+export { default } from "./src/plugin/lifecycle";

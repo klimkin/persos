@@ -1,6 +1,6 @@
 import { App, PluginSettingTab, Setting } from "obsidian";
 import { metricsForBucket, signalsForMetric } from "../../domain/definitions";
-import type { PersosPlugin } from "../../plugin/lifecycle";
+import type PersosPlugin from "../../plugin/lifecycle";
 
 export class PersosSettingTab extends PluginSettingTab {
   constructor(app: App, private readonly plugin: PersosPlugin) {
@@ -10,7 +10,7 @@ export class PersosSettingTab extends PluginSettingTab {
   override display(): void {
     const { containerEl } = this;
     containerEl.empty();
-    containerEl.createEl("h2", { text: "PersOS Settings" });
+    new Setting(containerEl).setName("PersOS").setHeading();
 
     const registry = this.plugin.getRegistry();
 
@@ -48,7 +48,7 @@ export class PersosSettingTab extends PluginSettingTab {
 
     for (const bucket of registry.buckets.filter((item) => item.kind === "scored")) {
       const section = containerEl.createDiv({ cls: "persos-settings-block persos-stack" });
-      section.createEl("h3", { text: bucket.displayName });
+      new Setting(section).setName(bucket.displayName).setHeading();
       new Setting(section)
         .setName("Bucket name")
         .addText((text) =>

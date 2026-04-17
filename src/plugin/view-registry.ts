@@ -1,5 +1,5 @@
 import { ItemView, WorkspaceLeaf } from "obsidian";
-import type { PersosPlugin } from "./lifecycle";
+import type PersosPlugin from "./lifecycle";
 import { DashboardView } from "../ui/views/dashboard-view";
 import { TrendView } from "../ui/views/trend-view";
 import { CorrelationView } from "../ui/views/correlation-view";
@@ -17,23 +17,23 @@ type PersosRefreshableView = ItemView & { refresh?: () => Promise<void> | void }
 export function registerPersosViews(plugin: PersosPlugin): void {
   plugin.registerView(
     DASHBOARD_VIEW_TYPE,
-    (leaf) => new DashboardView(leaf, plugin)
+    (leaf: WorkspaceLeaf) => new DashboardView(leaf, plugin)
   );
   plugin.registerView(
     TREND_VIEW_TYPE,
-    (leaf) => new TrendView(leaf, plugin)
+    (leaf: WorkspaceLeaf) => new TrendView(leaf, plugin)
   );
   plugin.registerView(
     CORRELATION_VIEW_TYPE,
-    (leaf) => new CorrelationView(leaf, plugin)
+    (leaf: WorkspaceLeaf) => new CorrelationView(leaf, plugin)
   );
   plugin.registerView(
     SIGNAL_FREQUENCY_VIEW_TYPE,
-    (leaf) => new SignalFrequencyView(leaf, plugin)
+    (leaf: WorkspaceLeaf) => new SignalFrequencyView(leaf, plugin)
   );
   plugin.registerView(
     INTERVENTION_TRACKER_VIEW_TYPE,
-    (leaf) => new InterventionTrackerView(leaf, plugin)
+    (leaf: WorkspaceLeaf) => new InterventionTrackerView(leaf, plugin)
   );
 }
 

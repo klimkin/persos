@@ -1,6 +1,6 @@
 import { ItemView, WorkspaceLeaf } from "obsidian";
 import { evaluateIntervention } from "../../analytics/interventions";
-import type { PersosPlugin } from "../../plugin/lifecycle";
+import type PersosPlugin from "../../plugin/lifecycle";
 import { InterventionModal } from "../modals/intervention-modal";
 
 export class InterventionTrackerView extends ItemView {

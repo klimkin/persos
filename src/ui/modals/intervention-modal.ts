@@ -1,7 +1,7 @@
 import { ButtonComponent, Modal, Notice, Setting } from "obsidian";
 import { InterventionEntry } from "../../domain/intervention";
 import { uniqueId } from "../../domain/ids";
-import type { PersosPlugin } from "../../plugin/lifecycle";
+import type PersosPlugin from "../../plugin/lifecycle";
 
 export class InterventionModal extends Modal {
   private description = "";

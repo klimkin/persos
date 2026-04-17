@@ -17,6 +17,7 @@ bun install
 ## Common Commands
 
 ```bash
+bun run dev
 bun run lint
 bun run test
 bun run build
@@ -30,13 +31,23 @@ Build the plugin first:
 bun run build
 ```
 
-Then copy or symlink this repository into:
+Then place the repo at:
 
 ```text
 <your-vault>/.obsidian/plugins/persos
 ```
 
-After that:
+Use `bun run dev` while Obsidian is open if you want rebuilds on change.
+
+Before enabling the plugin, make sure the directory contains:
+
+```text
+main.js
+manifest.json
+styles.css
+```
+
+Then:
 
 ```text
 Settings → Community Plugins → Reload plugins → Enable "PersOS"

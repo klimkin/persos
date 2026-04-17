@@ -1,6 +1,6 @@
 import { ButtonComponent, Modal, Notice } from "obsidian";
 import { DailyEntry } from "../../domain/daily-entry";
-import type { PersosPlugin } from "../../plugin/lifecycle";
+import type PersosPlugin from "../../plugin/lifecycle";
 import { CheckinSession } from "../../domain/checkin-session";
 
 export class DailyCheckinModal extends Modal {

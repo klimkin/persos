@@ -1,7 +1,7 @@
 import { ItemView, WorkspaceLeaf } from "obsidian";
 import { buildBucketTrendPoints, buildMetricTrendPoints } from "../../analytics/trends";
 import { bucketDisplayName } from "../../analytics/bucket-rollups";
-import type { PersosPlugin } from "../../plugin/lifecycle";
+import type PersosPlugin from "../../plugin/lifecycle";
 import { renderEntrySummary, sparkline } from "./view-helpers";
 
 export class TrendView extends ItemView {

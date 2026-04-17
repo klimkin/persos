@@ -13,7 +13,7 @@ import { refreshOpenViews, registerPersosViews } from "./view-registry";
 import { PersosSettingTab } from "../ui/settings/persos-setting-tab";
 import { isoDate } from "../domain/ids";
 
-export class PersosPlugin extends Plugin {
+export default class PersosPlugin extends Plugin {
   settings!: PersosPluginSettings;
   definitionStore!: DefinitionStore;
   repository!: VaultRepository;
@@ -22,7 +22,6 @@ export class PersosPlugin extends Plugin {
     this.settings = await loadPluginSettings(this);
     this.definitionStore = new DefinitionStore(this.settings.registry);
     this.repository = new VaultRepository(this.app, () => this.getRegistry());
-    await this.repository.ensureFolders();
 
     registerPersosViews(this);
     registerPersosCommands(this);

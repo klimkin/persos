@@ -1,7 +1,7 @@
 import { ItemView, WorkspaceLeaf } from "obsidian";
 import { buildSignalFrequencyFindings } from "../../analytics/signal-frequency";
 import { bucketDisplayName, computeDashboardSummary } from "../../analytics/bucket-rollups";
-import type { PersosPlugin } from "../../plugin/lifecycle";
+import type PersosPlugin from "../../plugin/lifecycle";
 import { DailyCheckinModal } from "../modals/daily-checkin-modal";
 
 export class DashboardView extends ItemView {

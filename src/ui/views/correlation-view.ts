@@ -1,6 +1,6 @@
 import { ItemView, WorkspaceLeaf } from "obsidian";
 import { buildCorrelationFindings, correlationLabel } from "../../analytics/correlations";
-import type { PersosPlugin } from "../../plugin/lifecycle";
+import type PersosPlugin from "../../plugin/lifecycle";
 
 export class CorrelationView extends ItemView {
   private days: 30 | 90 = 30;

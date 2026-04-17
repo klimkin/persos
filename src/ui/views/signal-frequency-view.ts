@@ -1,6 +1,6 @@
 import { ItemView, WorkspaceLeaf } from "obsidian";
 import { buildSignalFrequencyFindings } from "../../analytics/signal-frequency";
-import type { PersosPlugin } from "../../plugin/lifecycle";
+import type PersosPlugin from "../../plugin/lifecycle";
 
 export class SignalFrequencyView extends ItemView {
   private rangeScope: "all" | "30" = "all";

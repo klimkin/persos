@@ -22,20 +22,30 @@ interventions.
 
 ## Install In Obsidian
 
-1. Build the plugin:
+1. Install dependencies and build the plugin:
 
 ```bash
 bun install
 bun run build
 ```
 
-2. Copy or symlink this repository into your vault’s plugin directory:
+2. Place this repo at:
 
 ```text
 <your-vault>/.obsidian/plugins/persos
 ```
 
-3. In Obsidian, enable the plugin:
+You can copy it there or symlink the repo during development.
+
+3. Confirm the plugin directory contains:
+
+```text
+main.js
+manifest.json
+styles.css
+```
+
+4. In Obsidian, reload community plugins and enable `PersOS`:
 
 ```text
 Settings → Community Plugins → Reload plugins → Enable "PersOS"
@@ -48,14 +58,6 @@ PersOS stores data as plain Markdown files inside your vault.
 - daily check-ins are saved in the configured daily folder
 - interventions are saved in the configured interventions folder
 - no external service is required
-
-## Build Output
-
-The plugin uses:
-
-- `main.js`
-- `manifest.json`
-- `styles.css`
 
 ## Development
 
