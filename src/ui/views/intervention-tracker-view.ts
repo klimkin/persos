@@ -1,7 +1,9 @@
 import { ItemView, WorkspaceLeaf } from "obsidian";
 import { evaluateIntervention } from "../../analytics/interventions";
 import type PersosPlugin from "../../plugin/lifecycle";
+import { CloseInterventionModal } from "../modals/close-intervention-modal";
 import { InterventionModal } from "../modals/intervention-modal";
+import type { InterventionEntry } from "../../domain/intervention";
 
 export class InterventionTrackerView extends ItemView {
   constructor(leaf: WorkspaceLeaf, private readonly plugin: PersosPlugin) {
@@ -38,22 +40,53 @@ export class InterventionTrackerView extends ItemView {
       return;
     }
 
-    for (const intervention of interventions) {
-      const evaluation = evaluateIntervention(entries, this.plugin.getRegistry(), intervention);
-      const card = container.createDiv({ cls: "persos-card persos-stack" });
-      card.createEl("h3", { text: intervention.meta.description });
-      card.createEl("p", { text: `Target bucket: ${intervention.meta.targetBucketNameSnapshot}` });
-      card.createEl("p", { text: `Start date: ${intervention.meta.startDate}` });
+    const current = interventions.filter((intervention) => intervention.meta.status !== "archived");
+    const archived = interventions.filter((intervention) => intervention.meta.status === "archived");
+
+    if (current.length) {
+      container.createEl("h3", { text: "Current interventions" });
+      current.forEach((intervention) => this.renderInterventionCard(container, entries, intervention, true));
+    }
+
+    if (archived.length) {
+      container.createEl("h3", { text: "Archived history" });
+      archived.forEach((intervention) => this.renderInterventionCard(container, entries, intervention, false));
+    }
+  }
+
+  private renderInterventionCard(
+    container: HTMLElement,
+    entries: Awaited<ReturnType<PersosPlugin["repository"]["listDailyEntries"]>>,
+    intervention: InterventionEntry,
+    isClosable: boolean
+  ): void {
+    const evaluation = evaluateIntervention(entries, this.plugin.getRegistry(), intervention);
+    const card = container.createDiv({ cls: "persos-card persos-stack" });
+    card.createEl("h3", { text: intervention.meta.description });
+    card.createEl("p", { text: `Target bucket: ${intervention.meta.targetBucketNameSnapshot}` });
+    card.createEl("p", { text: `Start date: ${intervention.meta.startDate}` });
+    card.createEl("p", {
+      text: `Baseline ${evaluation.baselineAverage.toFixed(2)} -> Post ${evaluation.postAverage.toFixed(2)}`
+    });
+    card.createEl("p", { text: `Delta: ${evaluation.delta.toFixed(2)} | Verdict: ${evaluation.verdict}` });
+    if (intervention.meta.status === "archived") {
       card.createEl("p", {
-        text: `Baseline ${evaluation.baselineAverage.toFixed(2)} -> Post ${evaluation.postAverage.toFixed(2)}`
+        cls: "persos-muted",
+        text: `Archived on: ${intervention.meta.updatedAt.slice(0, 10)}`
       });
-      card.createEl("p", { text: `Delta: ${evaluation.delta.toFixed(2)} | Verdict: ${evaluation.verdict}` });
-      if (evaluation.daysRemaining > 0) {
-        card.createEl("p", {
-          cls: "persos-muted",
-          text: `Still collecting data: ${evaluation.daysRemaining} day(s) remaining`
-        });
-      }
+    } else if (evaluation.daysRemaining > 0) {
+      card.createEl("p", {
+        cls: "persos-muted",
+        text: `Still collecting data: ${evaluation.daysRemaining} day(s) remaining`
+      });
+    }
+
+    if (isClosable) {
+      const actions = card.createDiv({ cls: "persos-action-row" });
+      const button = actions.createEl("button", { text: "Close" });
+      button.addEventListener("click", () => {
+        new CloseInterventionModal(this.plugin.app, this.plugin, intervention).open();
+      });
     }
   }
 }

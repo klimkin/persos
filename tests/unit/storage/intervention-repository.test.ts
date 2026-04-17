@@ -41,4 +41,20 @@ describe("VaultRepository interventions", () => {
     expect(interventions).toHaveLength(1);
     expect(interventions[0]?.meta.targetBucketId).toBe("recovery-bound");
   });
+
+  it("round-trips archived interventions with body notes", async () => {
+    const app = { vault: new FakeVault() } as unknown as ConstructorParameters<typeof VaultRepository>[0];
+    const repository = new VaultRepository(app, () => DEFAULT_REGISTRY);
+    const intervention = makeIntervention("2026-04-15");
+    intervention.meta.status = "archived";
+    intervention.meta.verdict = "improved";
+    intervention.notes = "## Closing Note\nClosed: 2026-04-20\nComputed verdict: improved\n\nStable improvement.";
+
+    await repository.saveIntervention(intervention);
+    const interventions = await repository.listInterventions();
+
+    expect(interventions[0]?.meta.status).toBe("archived");
+    expect(interventions[0]?.meta.verdict).toBe("improved");
+    expect(interventions[0]?.notes).toContain("Stable improvement.");
+  });
 });

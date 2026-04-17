@@ -13,6 +13,11 @@ export interface InterventionEvaluation {
   daysRemaining: number;
 }
 
+export interface CloseInterventionOptions {
+  closedAt: string;
+  note: string;
+}
+
 export function evaluateIntervention(
   entries: DailyEntry[],
   registry: DefinitionRegistry,
@@ -51,6 +56,45 @@ export function evaluateIntervention(
     delta,
     verdict,
     daysRemaining
+  };
+}
+
+export function appendInterventionClosureNote(
+  existingNotes: string,
+  verdict: InterventionVerdict,
+  { closedAt, note }: CloseInterventionOptions
+): string {
+  const trimmedNote = note.trim();
+  if (!trimmedNote) {
+    return existingNotes;
+  }
+
+  const closingSection = [
+    "## Closing Note",
+    `Closed: ${closedAt.slice(0, 10)}`,
+    `Computed verdict: ${verdict}`,
+    "",
+    trimmedNote
+  ].join("\n");
+
+  const trimmedExisting = existingNotes.trim();
+  return trimmedExisting ? `${trimmedExisting}\n\n${closingSection}` : closingSection;
+}
+
+export function closeInterventionEntry(
+  intervention: InterventionEntry,
+  evaluation: InterventionEvaluation,
+  options: CloseInterventionOptions
+): InterventionEntry {
+  return {
+    ...intervention,
+    meta: {
+      ...intervention.meta,
+      status: "archived",
+      verdict: evaluation.verdict,
+      updatedAt: options.closedAt
+    },
+    notes: appendInterventionClosureNote(intervention.notes, evaluation.verdict, options)
   };
 }
 
