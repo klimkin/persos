@@ -12,6 +12,17 @@ describe("CheckinSession", () => {
     expect(session.getStage()).toBe("signals");
   });
 
+  it("branches into signal stage for metrics that were previously unsignaled", () => {
+    const session = new CheckinSession(DEFAULT_REGISTRY);
+    session.setScore("sleep-quality", 4);
+    session.advance();
+    const metric = session.getCurrentMetric();
+    expect(metric?.id).toBe("sleep-duration");
+    session.setScore(metric!.id, 2);
+    session.advance();
+    expect(session.getStage()).toBe("signals");
+  });
+
   it("stores skipped metrics as missing in the built entry", () => {
     const session = new CheckinSession(DEFAULT_REGISTRY);
     session.skipCurrent();

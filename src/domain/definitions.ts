@@ -86,17 +86,38 @@ const DEFAULT_BUCKETS: DefaultBucketSeed[] = [
       {
         id: "sleep-duration",
         displayName: "Sleep Duration",
-        hint: "Did you get enough hours of sleep?"
+        hint: "Did you get enough hours of sleep?",
+        signals: [
+          "slept-under-target-hours",
+          "woke-too-early",
+          "bedtime-drifted-late",
+          "not-enough-time-in-bed",
+          "shortened-by-schedule"
+        ]
       },
       {
         id: "sleep-regularity",
         displayName: "Sleep Regularity",
-        hint: "Did you go to bed and wake up at your usual time?"
+        hint: "Did you go to bed and wake up at your usual time?",
+        signals: [
+          "bedtime-much-later-than-usual",
+          "wake-time-much-later-than-usual",
+          "inconsistent-sleep-window",
+          "social-schedule-disruption",
+          "travel-time-shift"
+        ]
       },
       {
         id: "energy-stability",
         displayName: "Energy Stability",
-        hint: "How stable was your energy throughout the day?"
+        hint: "How stable was your energy throughout the day?",
+        signals: [
+          "morning-grogginess",
+          "energy-spike-then-drop",
+          "needed-caffeine-to-function",
+          "low-stamina-all-day",
+          "afternoon-crash"
+        ]
       }
     ],
     rootCauses: [
@@ -125,17 +146,38 @@ const DEFAULT_BUCKETS: DefaultBucketSeed[] = [
       {
         id: "training-quality",
         displayName: "Training Quality",
-        hint: "Rate your exercise quality today."
+        hint: "Rate your exercise quality today.",
+        signals: [
+          "cut-session-short",
+          "poor-output-performance",
+          "poor-coordination-form",
+          "unusually-hard-at-normal-load",
+          "could-not-hit-planned-work"
+        ]
       },
       {
         id: "training-load",
         displayName: "Training Load",
-        hint: "Was the training volume appropriate?"
+        hint: "Was the training volume appropriate?",
+        signals: [
+          "too-much-intensity",
+          "too-much-volume",
+          "too-little-movement",
+          "stacked-hard-days",
+          "no-recovery-day"
+        ]
       },
       {
         id: "motivation",
         displayName: "Motivation",
-        hint: "How driven and motivated did you feel today?"
+        hint: "How driven and motivated did you feel today?",
+        signals: [
+          "dread-before-training",
+          "procrastinated-start",
+          "mentally-flat",
+          "low-drive-outside-training",
+          "needed-force-to-begin"
+        ]
       }
     ],
     rootCauses: [
@@ -163,22 +205,50 @@ const DEFAULT_BUCKETS: DefaultBucketSeed[] = [
       {
         id: "focus-clarity",
         displayName: "Focus & Clarity",
-        hint: "How sharp was your concentration and thinking?"
+        hint: "How sharp was your concentration and thinking?",
+        signals: [
+          "brain-fog",
+          "distractible",
+          "slow-thinking",
+          "trouble-finishing-tasks",
+          "poor-memory-recall"
+        ]
       },
       {
         id: "mood-patience",
         displayName: "Mood & Patience",
-        hint: "How positive and patient were you today?"
+        hint: "How positive and patient were you today?",
+        signals: [
+          "irritable",
+          "low-frustration-tolerance",
+          "emotionally-flat",
+          "unusually-negative-outlook",
+          "reactive-to-small-things"
+        ]
       },
       {
         id: "rumination",
         displayName: "Rumination",
-        hint: "How free from racing or looping thoughts were you?"
+        hint: "How free from racing or looping thoughts were you?",
+        signals: [
+          "looping-thoughts",
+          "replaying-conversations",
+          "future-worry",
+          "could-not-turn-mind-off",
+          "compulsive-overanalysis"
+        ]
       },
       {
         id: "wind-down",
         displayName: "Wind-Down",
-        hint: "How well did you decompress in the evening?"
+        hint: "How well did you decompress in the evening?",
+        signals: [
+          "screen-overstimulation-late",
+          "hard-to-stop-working",
+          "no-decompression-window",
+          "tension-stayed-high-into-evening",
+          "bedtime-routine-broke-down"
+        ]
       }
     ],
     rootCauses: [
@@ -206,12 +276,26 @@ const DEFAULT_BUCKETS: DefaultBucketSeed[] = [
       {
         id: "hydration",
         displayName: "Hydration",
-        hint: "Did you drink enough water?"
+        hint: "Did you drink enough water?",
+        signals: [
+          "dark-urine",
+          "dry-mouth",
+          "headache-likely-from-dehydration",
+          "unusually-thirsty",
+          "felt-better-after-fluids"
+        ]
       },
       {
         id: "appetite-stability",
         displayName: "Appetite Stability",
-        hint: "How stable was your appetite?"
+        hint: "How stable was your appetite?",
+        signals: [
+          "rebound-hunger",
+          "no-appetite-until-too-late",
+          "cravings-compulsive-eating",
+          "shakiness-between-meals",
+          "appetite-swung-wildly"
+        ]
       }
     ],
     rootCauses: [
@@ -240,12 +324,26 @@ const DEFAULT_BUCKETS: DefaultBucketSeed[] = [
       {
         id: "symptoms-illness",
         displayName: "Symptoms / Illness",
-        hint: "How free from illness signs were you?"
+        hint: "How free from illness signs were you?",
+        signals: [
+          "sore-throat",
+          "congestion",
+          "feverish-chills",
+          "gi-upset",
+          "swollen-glands-fatigue"
+        ]
       },
       {
         id: "medication-effects",
         displayName: "Medication Effects",
-        hint: "How free from medication side effects were you?"
+        hint: "How free from medication side effects were you?",
+        signals: [
+          "daytime-drowsiness",
+          "nausea",
+          "dizziness",
+          "appetite-disruption",
+          "sleep-disruption"
+        ]
       }
     ],
     rootCauses: [
