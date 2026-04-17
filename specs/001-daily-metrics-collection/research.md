@@ -43,17 +43,18 @@
   - Rewrite old notes on rename: rejected because it adds file churn
     and increases sync conflict risk.
 
-## Decision 4: Namespace frontmatter under a dedicated `persos` object
+## Decision 4: Namespace frontmatter with flat `persos-*` keys
 
-- **Decision**: Define a canonical frontmatter contract with a top-level
-  `persos` object containing schema version, note type, IDs, scores,
-  skipped metrics, and flagged signal IDs.
-- **Rationale**: A dedicated namespace avoids collisions with other
-  frontmatter fields the user may already use and provides a stable
-  contract for parsing, Dataview access, and future migrations.
+- **Decision**: Define a canonical frontmatter contract using flat
+  root-level `persos-*` properties for schema version, note type, IDs,
+  scores, skipped metrics, and flagged signal IDs.
+- **Rationale**: A dedicated prefix avoids collisions with other
+  frontmatter fields the user may already use while remaining editable
+  in Obsidian's Properties UI, which does not support nested
+  properties.
 - **Alternatives considered**:
-  - Flat root-level frontmatter keys: rejected because it is more
-    likely to collide with user metadata.
+  - Nested `persos` object: rejected because Obsidian properties only
+    surface nested values in source mode.
   - Markdown-only storage with no structured frontmatter: rejected
     because analytics and Dataview-style tooling need machine-readable
     fields.

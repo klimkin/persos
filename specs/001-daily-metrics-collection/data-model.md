@@ -103,7 +103,7 @@ sources.
 
 - **Purpose**: Canonical persisted record for one day’s check-in.
 - **Storage**: One Markdown file per day in the configured daily notes
-  folder.
+  folder, with flat root-level YAML properties prefixed by `persos-`.
 - **Fields**:
   - `schemaVersion`: semver string
   - `entryType`: literal `daily-entry`
@@ -115,6 +115,13 @@ sources.
   - `flaggedSignalIds`: string[]
   - `story`: markdown body text
   - `updatedAt`: ISO datetime string
+- **Frontmatter encoding**:
+  - fixed metadata fields use flat keys such as
+    `persos-entry-type` and `persos-updated-at`
+  - each score is stored as its own property using
+    `persos-score-<metricId>: <1..5>`
+  - skipped and flagged IDs are stored as YAML lists under
+    `persos-skipped-metric-ids` and `persos-flagged-signal-ids`
 - **Validation**:
   - One note per `entryDate`
   - A metric cannot exist in both `scores` and `skippedMetricIds`
@@ -132,7 +139,8 @@ sources.
 
 - **Purpose**: User-declared experiment tracked across pre/post windows.
 - **Storage**: One Markdown file per intervention in the configured
-  interventions folder.
+  interventions folder, with flat root-level YAML properties prefixed
+  by `persos-`.
 - **Fields**:
   - `schemaVersion`: semver string
   - `entryType`: literal `intervention`
@@ -146,6 +154,10 @@ sources.
   - `verdict`: enum `improved | no-change | worsened | insufficient-data`
   - `updatedAt`: ISO datetime string
   - `notes`: markdown body text, optional
+- **Frontmatter encoding**:
+  - fixed metadata fields use flat keys such as
+    `persos-entry-type`, `persos-intervention-id`, and
+    `persos-target-bucket-id`
 - **Validation**:
   - `targetBucketId` may reference a deleted bucket historically; the
     snapshot name is retained for display

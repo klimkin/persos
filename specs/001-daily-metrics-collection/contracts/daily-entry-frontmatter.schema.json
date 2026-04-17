@@ -3,74 +3,63 @@
   "$id": "https://persos.local/contracts/daily-entry-frontmatter.schema.json",
   "title": "PersOS Daily Entry Frontmatter",
   "type": "object",
-  "required": ["persos"],
+  "required": [
+    "persos-schema-version",
+    "persos-entry-type",
+    "persos-entry-date",
+    "persos-definition-version",
+    "persos-signal-threshold",
+    "persos-skipped-metric-ids",
+    "persos-flagged-signal-ids",
+    "persos-updated-at"
+  ],
   "additionalProperties": true,
   "properties": {
-    "persos": {
-      "type": "object",
-      "required": [
-        "schemaVersion",
-        "entryType",
-        "entryDate",
-        "definitionVersion",
-        "signalThreshold",
-        "scores",
-        "skippedMetricIds",
-        "flaggedSignalIds"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "schemaVersion": {
-          "type": "string"
-        },
-        "entryType": {
-          "const": "daily-entry"
-        },
-        "entryDate": {
-          "type": "string",
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-        },
-        "definitionVersion": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "signalThreshold": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 5
-        },
-        "scores": {
-          "type": "object",
-          "propertyNames": {
-            "pattern": "^[a-z0-9-]+$"
-          },
-          "additionalProperties": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 5
-          }
-        },
-        "skippedMetricIds": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "pattern": "^[a-z0-9-]+$"
-          },
-          "uniqueItems": true
-        },
-        "flaggedSignalIds": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "pattern": "^[a-z0-9-]+$"
-          },
-          "uniqueItems": true
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
-      }
+    "persos-schema-version": {
+      "type": "string"
+    },
+    "persos-entry-type": {
+      "const": "daily-entry"
+    },
+    "persos-entry-date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "persos-definition-version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "persos-signal-threshold": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "persos-skipped-metric-ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "uniqueItems": true
+    },
+    "persos-flagged-signal-ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "uniqueItems": true
+    },
+    "persos-updated-at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "patternProperties": {
+    "^persos-score-[a-z0-9-]+$": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
     }
   }
 }

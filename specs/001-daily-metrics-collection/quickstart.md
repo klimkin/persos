@@ -46,7 +46,7 @@ for the plugin folder.
    - completion takes less than 60 seconds on mobile
    - no signal prompts appear
    - one daily Markdown note is created
-   - frontmatter contains `persos.entryType=daily-entry`
+   - frontmatter contains `persos-entry-type: daily-entry`
    - story text is stored in the Markdown body
 
 ## Scenario 2: Low-Score Signal Expansion
@@ -65,8 +65,8 @@ for the plugin folder.
 2. Use `Skip` for that metric.
 3. Submit and open the created note.
 4. Verify:
-   - skipped metric ID appears in `persos.skippedMetricIds`
-   - the skipped metric does not appear in `persos.scores`
+   - skipped metric ID appears in `persos-skipped-metric-ids`
+   - the skipped metric does not appear in any `persos-score-<metric-id>` property
    - bucket averages and trends ignore that metric for the day
 
 ## Scenario 4: View Validation
