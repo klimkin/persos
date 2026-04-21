@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { encodeDailyEntry, decodeDailyEntry, encodeIntervention, decodeIntervention } from "../../../src/storage/frontmatter-codec";
 import { makeDailyEntry, makeIntervention } from "../../fixtures/daily-entry-fixtures";
+import {
+  legacyFlatDailyEntry,
+  legacyNestedDailyEntry,
+  recoverableMalformedDailyEntry
+} from "../../fixtures/legacy/daily-entries";
+import { legacyNestedIntervention } from "../../fixtures/legacy/interventions";
+import { DEFAULT_REGISTRY, cloneRegistry } from "../../../src/domain/definitions";
+import { RecordingLogger } from "../../support/recording-logger";
+import { CURRENT_SCHEMA_VERSION } from "../../../src/storage/migrations";
 
 describe("frontmatter codec", () => {
   it("encodes daily entries with flat persos properties", () => {
@@ -46,15 +55,44 @@ Fine day`);
     );
   });
 
-  it("rejects legacy nested daily entry frontmatter", () => {
-    expect(() =>
-      decodeDailyEntry(`---
-persos:
-  schemaVersion: 1.0.0
-  entryType: daily-entry
----
-Fine day`)
-    ).toThrow(/Legacy nested PersOS frontmatter/);
+  it("migrates legacy flat daily entries to current schema", () => {
+    const entry = decodeDailyEntry(legacyFlatDailyEntry);
+    expect(entry.meta.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
+    expect(entry.meta.scores["sleep-quality"]).toBe(4);
+    expect(entry.story).toBe("Fine day");
+  });
+
+  it("migrates legacy nested daily entries to current schema", () => {
+    const entry = decodeDailyEntry(legacyNestedDailyEntry);
+    expect(entry.meta.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
+    expect(entry.meta.scores["sleep-quality"]).toBe(2);
+    expect(entry.meta.flaggedSignalIds).toContain("afternoon-crash");
+  });
+
+  it("recovers daily entries with missing optional migration fields", () => {
+    const entry = decodeDailyEntry(recoverableMalformedDailyEntry);
+    expect(entry.meta.scores["sleep-quality"]).toBe(5);
+    expect(entry.meta.skippedMetricIds).toEqual([]);
+    expect(entry.story).toBe("Recoverable body");
+  });
+
+  it("filters unknown registry ids only when registry validation is provided", () => {
+    const registry = cloneRegistry(DEFAULT_REGISTRY);
+    registry.metrics = registry.metrics.filter((metric) => metric.id !== "sleep-quality");
+    registry.signals = registry.signals.filter((signal) => signal.id !== "afternoon-crash");
+    const logger = new RecordingLogger();
+
+    const unvalidated = decodeDailyEntry(legacyFlatDailyEntry);
+    const validated = decodeDailyEntry(legacyFlatDailyEntry, { registry, logger });
+
+    expect(unvalidated.meta.scores["sleep-quality"]).toBe(4);
+    expect(unvalidated.meta.flaggedSignalIds).toContain("afternoon-crash");
+    expect(validated.meta.scores["sleep-quality"]).toBeUndefined();
+    expect(validated.meta.flaggedSignalIds).not.toContain("afternoon-crash");
+    expect(logger.events.map((event) => event.event)).toEqual([
+      "orphan_metric_id",
+      "orphan_signal_id"
+    ]);
   });
 
   it("round-trips interventions", () => {
@@ -93,14 +131,10 @@ Notes`);
     });
   });
 
-  it("rejects legacy nested intervention frontmatter", () => {
-    expect(() =>
-      decodeIntervention(`---
-persos:
-  schemaVersion: 1.0.0
-  entryType: intervention
----
-Notes`)
-    ).toThrow(/Legacy nested PersOS frontmatter/);
+  it("migrates legacy nested interventions to current schema", () => {
+    const intervention = decodeIntervention(legacyNestedIntervention);
+    expect(intervention.meta.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
+    expect(intervention.meta.interventionId).toBe("2026-04-14-walk");
+    expect(intervention.notes).toBe("Nested notes");
   });
 });

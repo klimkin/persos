@@ -15,4 +15,14 @@ describe("trends", () => {
     );
     expect(points.every((point) => point.isSustainedLow)).toBe(true);
   });
+
+  it("excludes orphan metric ids from current metric trend points", () => {
+    const entries = [
+      makeDailyEntry("2026-04-13", { "sleep-quality": 2, "removed-metric": 1 })
+    ];
+    const points = buildMetricTrendPoints(entries, DEFAULT_REGISTRY, 14);
+
+    expect(points.map((point) => point.seriesId)).toContain("sleep-quality");
+    expect(points.map((point) => point.seriesId)).not.toContain("removed-metric");
+  });
 });

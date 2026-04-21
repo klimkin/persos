@@ -108,6 +108,18 @@
   border-radius: 14px;
 }
 
+.persos-view-fallback {
+  padding: 1rem;
+  border: 1px dashed var(--text-error);
+  border-radius: 8px;
+}
+
+.persos-action-row button:disabled,
+.persos-inline-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 .persos-story-input textarea {
   width: 100%;
   min-height: 10rem;

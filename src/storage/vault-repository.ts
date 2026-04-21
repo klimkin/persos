@@ -2,6 +2,7 @@ import { App, normalizePath, TFile, Vault } from "obsidian";
 import { DailyEntry } from "../domain/daily-entry";
 import { DefinitionRegistry } from "../domain/definitions";
 import { InterventionEntry } from "../domain/intervention";
+import type { PersosLogger } from "../plugin/logger";
 import {
   decodeDailyEntry,
   decodeIntervention,
@@ -32,7 +33,8 @@ function todayFileName(entryDate: string): string {
 export class VaultRepository {
   constructor(
     private readonly app: App,
-    private readonly getRegistry: () => DefinitionRegistry
+    private readonly getRegistry: () => DefinitionRegistry,
+    private readonly getLogger?: () => PersosLogger
   ) {}
 
   get dailyNotesFolder(): string {
@@ -56,7 +58,10 @@ export class VaultRepository {
       return null;
     }
 
-    return decodeDailyEntry(await this.app.vault.read(file as TFile));
+    return decodeDailyEntry(await this.app.vault.read(file as TFile), {
+      registry: this.getRegistry(),
+      logger: this.getLogger?.()
+    });
   }
 
   async saveDailyEntry(entry: DailyEntry): Promise<void> {
@@ -72,14 +77,18 @@ export class VaultRepository {
   }
 
   async listDailyEntries(): Promise<DailyEntry[]> {
-    await this.ensureFolders();
     const files = this.app.vault
       .getFiles()
       .filter((file) => file.path.startsWith(`${this.dailyNotesFolder}/`))
       .sort((left, right) => left.path.localeCompare(right.path));
 
     const entries = await Promise.all(
-      files.map(async (file) => decodeDailyEntry(await this.app.vault.read(file)))
+      files.map(async (file) =>
+        decodeDailyEntry(await this.app.vault.read(file), {
+          registry: this.getRegistry(),
+          logger: this.getLogger?.()
+        })
+      )
     );
     return entries.sort((left, right) => left.meta.entryDate.localeCompare(right.meta.entryDate));
   }
@@ -97,7 +106,6 @@ export class VaultRepository {
   }
 
   async listInterventions(): Promise<InterventionEntry[]> {
-    await this.ensureFolders();
     const files = this.app.vault
       .getFiles()
       .filter((file) => file.path.startsWith(`${this.interventionsFolder}/`))

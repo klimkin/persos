@@ -13,10 +13,10 @@
 
 **Purpose**: Add the empty hardening scaffolds, fixture locations, and reusable test support needed by later tasks.
 
-- [ ] T001 Create migration barrel and current schema export scaffold in src/storage/migrations/index.ts
-- [ ] T002 [P] Create runtime context and logger module scaffolds in src/plugin/plugin-context.ts and src/plugin/logger.ts
-- [ ] T003 [P] Create legacy daily-entry and intervention fixture scaffolds in tests/fixtures/legacy/daily-entries.ts and tests/fixtures/legacy/interventions.ts
-- [ ] T004 [P] Create hardening test utilities in tests/support/recording-logger.ts and tests/support/vault-file-metadata.ts
+- [X] T001 Create migration barrel and current schema export scaffold in src/storage/migrations/index.ts
+- [X] T002 [P] Create runtime context and logger module scaffolds in src/plugin/plugin-context.ts and src/plugin/logger.ts
+- [X] T003 [P] Create legacy daily-entry and intervention fixture scaffolds in tests/fixtures/legacy/daily-entries.ts and tests/fixtures/legacy/interventions.ts
+- [X] T004 [P] Create hardening test utilities in tests/support/recording-logger.ts and tests/support/vault-file-metadata.ts
 
 ---
 
@@ -26,13 +26,13 @@
 
 **Critical**: No user story work should begin until this phase is complete.
 
-- [ ] T005 Implement `PersosLogger` with info, warn, and user-impacting error routing in src/plugin/logger.ts
-- [ ] T006 Add a recording logger for deterministic unit tests in tests/support/recording-logger.ts
-- [ ] T007 Implement `PluginContext` types and factory with lazy settings, registry, date, time, vault, and logger access in src/plugin/plugin-context.ts
-- [ ] T008 Refactor plugin startup to create and retain the logger and runtime context in src/plugin/lifecycle.ts
-- [ ] T009 Extend persisted plugin settings with `migrationCompletedFor` defaults in src/storage/settings-store.ts
-- [ ] T010 [P] Add settings default and migration metadata tests in tests/unit/storage/settings-store.test.ts
-- [ ] T011 Preserve migration metadata when registry settings are saved in src/plugin/lifecycle.ts and src/ui/settings/persos-setting-tab.ts
+- [X] T005 Implement `PersosLogger` with info, warn, and user-impacting error routing in src/plugin/logger.ts
+- [X] T006 Add a recording logger for deterministic unit tests in tests/support/recording-logger.ts
+- [X] T007 Implement `PluginContext` types and factory with lazy settings, registry, date, time, vault, and logger access in src/plugin/plugin-context.ts
+- [X] T008 Refactor plugin startup to create and retain the logger and runtime context in src/plugin/lifecycle.ts
+- [X] T009 Extend persisted plugin settings with `migrationCompletedFor` defaults in src/storage/settings-store.ts
+- [X] T010 [P] Add settings default and migration metadata tests in tests/unit/storage/settings-store.test.ts
+- [X] T011 Preserve migration metadata when registry settings are saved in src/plugin/lifecycle.ts and src/ui/settings/persos-setting-tab.ts
 
 **Checkpoint**: Logger, context, settings metadata, and test support are ready for story work.
 
@@ -48,20 +48,20 @@
 
 Write these tests before implementation and confirm they fail for the current code.
 
-- [ ] T012 [P] [US1] Add daily-entry migration fixture tests for current flat, legacy flat, legacy nested, and malformed recoverable notes in tests/unit/storage/frontmatter-codec.test.ts
-- [ ] T013 [P] [US1] Add intervention migration fixture tests for current flat, legacy flat, legacy nested, and historical bucket notes in tests/unit/storage/intervention-migrations.test.ts
-- [ ] T014 [P] [US1] Add no-rewrite-on-read repository tests for daily entries in tests/unit/storage/daily-entry-repository.test.ts
-- [ ] T015 [P] [US1] Add no-rewrite-on-read repository tests for interventions in tests/unit/storage/intervention-repository.test.ts
-- [ ] T016 [P] [US1] Add one-time startup sweep and single-notice tests in tests/unit/plugin/plugin-load.test.ts
+- [X] T012 [P] [US1] Add daily-entry migration fixture tests for current flat, legacy flat, legacy nested, and malformed recoverable notes in tests/unit/storage/frontmatter-codec.test.ts
+- [X] T013 [P] [US1] Add intervention migration fixture tests for current flat, legacy flat, legacy nested, and historical bucket notes in tests/unit/storage/intervention-migrations.test.ts
+- [X] T014 [P] [US1] Add no-rewrite-on-read repository tests for daily entries in tests/unit/storage/daily-entry-repository.test.ts
+- [X] T015 [P] [US1] Add no-rewrite-on-read repository tests for interventions in tests/unit/storage/intervention-repository.test.ts
+- [X] T016 [P] [US1] Add one-time startup sweep and single-notice tests in tests/unit/plugin/plugin-load.test.ts
 
 ### Implementation for User Story 1
 
-- [ ] T017 [US1] Implement daily-entry schema migration ladder for legacy flat and nested frontmatter in src/storage/migrations/daily-entry-migrations.ts
-- [ ] T018 [US1] Implement intervention schema migration ladder for legacy flat and nested frontmatter in src/storage/migrations/intervention-migrations.ts
-- [ ] T019 [US1] Route `decodeDailyEntry`, `decodeIntervention`, `encodeDailyEntry`, and `encodeIntervention` through current schema migration helpers in src/storage/frontmatter-codec.ts
-- [ ] T020 [US1] Update current daily-entry and intervention creation defaults to use `CURRENT_SCHEMA_VERSION` in src/domain/daily-entry.ts and src/domain/intervention.ts
-- [ ] T021 [US1] Implement settings and registry migration-on-load with one startup save when data changes in src/storage/settings-store.ts
-- [ ] T022 [US1] Implement one-time compatibility sweep without note rewrites in src/plugin/lifecycle.ts and src/storage/vault-repository.ts
+- [X] T017 [US1] Implement daily-entry schema migration ladder for legacy flat and nested frontmatter in src/storage/migrations/daily-entry-migrations.ts
+- [X] T018 [US1] Implement intervention schema migration ladder for legacy flat and nested frontmatter in src/storage/migrations/intervention-migrations.ts
+- [X] T019 [US1] Route `decodeDailyEntry`, `decodeIntervention`, `encodeDailyEntry`, and `encodeIntervention` through current schema migration helpers in src/storage/frontmatter-codec.ts
+- [X] T020 [US1] Update current daily-entry and intervention creation defaults to use `CURRENT_SCHEMA_VERSION` in src/domain/daily-entry.ts and src/domain/intervention.ts
+- [X] T021 [US1] Implement settings and registry migration-on-load with one startup save when data changes in src/storage/settings-store.ts
+- [X] T022 [US1] Implement one-time compatibility sweep without note rewrites in src/plugin/lifecycle.ts and src/storage/vault-repository.ts
 
 **Checkpoint**: User Story 1 is independently complete when legacy fixtures decode, read-only repository calls do not write notes, the sweep completion is remembered, and current saves emit schema `1.1.0`.
 
@@ -77,16 +77,16 @@ Write these tests before implementation and confirm they fail for the current co
 
 Write these tests before implementation and confirm they fail for the current code.
 
-- [ ] T023 [P] [US2] Add registry-aware daily-entry decode tests for unknown scores, skipped metrics, flagged signals, and no-registry preservation in tests/unit/storage/frontmatter-codec.test.ts
-- [ ] T024 [P] [US2] Add repository tests proving daily reads pass current registry and logger into decode in tests/unit/storage/daily-entry-repository.test.ts
-- [ ] T025 [P] [US2] Add current-view regression tests for orphan metric and signal exclusion in tests/unit/analytics/trends.test.ts and tests/unit/analytics/signal-frequency.test.ts
+- [X] T023 [P] [US2] Add registry-aware daily-entry decode tests for unknown scores, skipped metrics, flagged signals, and no-registry preservation in tests/unit/storage/frontmatter-codec.test.ts
+- [X] T024 [P] [US2] Add repository tests proving daily reads pass current registry and logger into decode in tests/unit/storage/daily-entry-repository.test.ts
+- [X] T025 [P] [US2] Add current-view regression tests for orphan metric and signal exclusion in tests/unit/analytics/trends.test.ts and tests/unit/analytics/signal-frequency.test.ts
 
 ### Implementation for User Story 2
 
-- [ ] T026 [US2] Add registry validation helpers that filter unknown metrics/signals and emit distinct warnings in src/storage/registry-validation.ts
-- [ ] T027 [US2] Extend `decodeDailyEntry` options with optional registry and logger validation in src/storage/frontmatter-codec.ts
-- [ ] T028 [US2] Pass current registry and logger to daily-entry decode during repository reads and lists in src/storage/vault-repository.ts
-- [ ] T029 [US2] Ensure dashboard, trend, correlation, and signal-frequency views render only repository-validated entry data in src/ui/views/dashboard-view.ts, src/ui/views/trend-view.ts, src/ui/views/correlation-view.ts, and src/ui/views/signal-frequency-view.ts
+- [X] T026 [US2] Add registry validation helpers that filter unknown metrics/signals and emit distinct warnings in src/storage/registry-validation.ts
+- [X] T027 [US2] Extend `decodeDailyEntry` options with optional registry and logger validation in src/storage/frontmatter-codec.ts
+- [X] T028 [US2] Pass current registry and logger to daily-entry decode during repository reads and lists in src/storage/vault-repository.ts
+- [X] T029 [US2] Ensure dashboard, trend, correlation, and signal-frequency views render only repository-validated entry data in src/ui/views/dashboard-view.ts, src/ui/views/trend-view.ts, src/ui/views/correlation-view.ts, and src/ui/views/signal-frequency-view.ts
 
 **Checkpoint**: User Story 2 is independently complete when orphan IDs are filtered only when registry data is available, each distinct orphan ID creates one warning per decode, and records remain loadable without registry validation.
 
@@ -102,17 +102,17 @@ Write these tests before implementation and confirm they fail for the current co
 
 Write these tests before implementation and confirm they fail for the current code.
 
-- [ ] T030 [P] [US3] Add render boundary success, failure, retry-success, and retry-failure tests in tests/unit/ui/view-helpers.test.ts
-- [ ] T031 [P] [US3] Add daily check-in submit failure atomicity tests in tests/unit/ui/daily-checkin-modal.test.ts
-- [ ] T032 [P] [US3] Add intervention, close-intervention, and settings submit failure atomicity tests in tests/unit/ui/modal-submit-guard.test.ts
+- [X] T030 [P] [US3] Add render boundary success, failure, retry-success, and retry-failure tests in tests/unit/ui/view-helpers.test.ts
+- [X] T031 [P] [US3] Add daily check-in submit failure atomicity tests in tests/unit/ui/daily-checkin-modal.test.ts
+- [X] T032 [P] [US3] Add intervention, close-intervention, and settings submit failure atomicity tests in tests/unit/ui/modal-submit-guard.test.ts
 
 ### Implementation for User Story 3
 
-- [ ] T033 [US3] Implement `renderWithBoundary` fallback, retry, and logging behavior in src/ui/views/view-helpers.ts
-- [ ] T034 [US3] Wrap all PersOS view refresh/render bodies with `renderWithBoundary` in src/ui/views/dashboard-view.ts, src/ui/views/trend-view.ts, src/ui/views/correlation-view.ts, src/ui/views/signal-frequency-view.ts, and src/ui/views/intervention-tracker-view.ts
-- [ ] T035 [US3] Implement guarded async submit transaction helper for modal saves in src/ui/modals/modal-submit-guard.ts
-- [ ] T036 [US3] Apply guarded submit behavior to daily check-in, intervention creation, close-intervention, and settings persistence in src/ui/modals/daily-checkin-modal.ts, src/ui/modals/intervention-modal.ts, src/ui/modals/close-intervention-modal.ts, and src/ui/settings/persos-setting-tab.ts
-- [ ] T037 [US3] Add fallback and disabled-submit styling for recoverable failures in styles.css
+- [X] T033 [US3] Implement `renderWithBoundary` fallback, retry, and logging behavior in src/ui/views/view-helpers.ts
+- [X] T034 [US3] Wrap all PersOS view refresh/render bodies with `renderWithBoundary` in src/ui/views/dashboard-view.ts, src/ui/views/trend-view.ts, src/ui/views/correlation-view.ts, src/ui/views/signal-frequency-view.ts, and src/ui/views/intervention-tracker-view.ts
+- [X] T035 [US3] Implement guarded async submit transaction helper for modal saves in src/ui/modals/modal-submit-guard.ts
+- [X] T036 [US3] Apply guarded submit behavior to daily check-in, intervention creation, close-intervention, and settings persistence in src/ui/modals/daily-checkin-modal.ts, src/ui/modals/intervention-modal.ts, src/ui/modals/close-intervention-modal.ts, and src/ui/settings/persos-setting-tab.ts
+- [X] T037 [US3] Add fallback and disabled-submit styling for recoverable failures in styles.css
 
 **Checkpoint**: User Story 3 is independently complete when controlled failures never leave blank panes, retry works after the cause is removed, and failed submits do not create or modify partial records.
 
@@ -128,17 +128,17 @@ Write these tests before implementation and confirm they fail for the current co
 
 Write these tests before implementation and confirm they fail for stale-state cases.
 
-- [ ] T038 [P] [US4] Add lazy settings, registry, today, and now access tests for `PluginContext` in tests/unit/plugin/plugin-context.test.ts
-- [ ] T039 [P] [US4] Add command current-date and current-registry tests in tests/unit/plugin/commands.test.ts
-- [ ] T040 [P] [US4] Add modal/session current-registry regression tests in tests/unit/domain/checkin-session.test.ts and tests/unit/ui/daily-checkin-modal.test.ts
+- [X] T038 [P] [US4] Add lazy settings, registry, today, and now access tests for `PluginContext` in tests/unit/plugin/plugin-context.test.ts
+- [X] T039 [P] [US4] Add command current-date and current-registry tests in tests/unit/plugin/commands.test.ts
+- [X] T040 [P] [US4] Add modal/session current-registry regression tests in tests/unit/domain/checkin-session.test.ts and tests/unit/ui/daily-checkin-modal.test.ts
 
 ### Implementation for User Story 4
 
-- [ ] T041 [US4] Route command handlers through `PluginContext` for current date, registry, repository, and logger access in src/plugin/commands.ts
-- [ ] T042 [US4] Refactor daily check-in, intervention, close-intervention, and settings UI to read current registry/settings at workflow time in src/ui/modals/daily-checkin-modal.ts, src/ui/modals/intervention-modal.ts, src/ui/modals/close-intervention-modal.ts, and src/ui/settings/persos-setting-tab.ts
-- [ ] T043 [US4] Refactor view registration and view constructors to receive current runtime context instead of stale snapshots in src/plugin/view-registry.ts, src/ui/views/dashboard-view.ts, src/ui/views/trend-view.ts, src/ui/views/correlation-view.ts, src/ui/views/signal-frequency-view.ts, and src/ui/views/intervention-tracker-view.ts
-- [ ] T044 [US4] Make date and time helpers replaceable in tests and use them for date-based record creation in src/plugin/plugin-context.ts and src/domain/checkin-session.ts
-- [ ] T045 [US4] Refresh open views after settings or registry changes using the current context in src/plugin/lifecycle.ts and src/ui/settings/persos-setting-tab.ts
+- [X] T041 [US4] Route command handlers through `PluginContext` for current date, registry, repository, and logger access in src/plugin/commands.ts
+- [X] T042 [US4] Refactor daily check-in, intervention, close-intervention, and settings UI to read current registry/settings at workflow time in src/ui/modals/daily-checkin-modal.ts, src/ui/modals/intervention-modal.ts, src/ui/modals/close-intervention-modal.ts, and src/ui/settings/persos-setting-tab.ts
+- [X] T043 [US4] Refactor view registration and view constructors to receive current runtime context instead of stale snapshots in src/plugin/view-registry.ts, src/ui/views/dashboard-view.ts, src/ui/views/trend-view.ts, src/ui/views/correlation-view.ts, src/ui/views/signal-frequency-view.ts, and src/ui/views/intervention-tracker-view.ts
+- [X] T044 [US4] Make date and time helpers replaceable in tests and use them for date-based record creation in src/plugin/plugin-context.ts and src/domain/checkin-session.ts
+- [X] T045 [US4] Refresh open views after settings or registry changes using the current context in src/plugin/lifecycle.ts and src/ui/settings/persos-setting-tab.ts
 
 **Checkpoint**: User Story 4 is independently complete when late registry/settings/date changes are observed by commands, modals, repositories, and open views.
 
@@ -148,9 +148,9 @@ Write these tests before implementation and confirm they fail for stale-state ca
 
 **Purpose**: Validate the feature end-to-end and clean up cross-story concerns.
 
-- [ ] T046 [P] Update manual validation notes for desktop and Android hardening scenarios in specs/002-architecture-hardening/quickstart.md
-- [ ] T047 Audit hardening modules for mobile-safe Obsidian APIs and no network or Node/Electron runtime use in src/plugin/plugin-context.ts, src/plugin/logger.ts, src/storage/vault-repository.ts, src/ui/views/view-helpers.ts, and src/ui/modals/modal-submit-guard.ts
-- [ ] T048 Run `bun run test`, `bun run lint`, and `bun run build` and record any required follow-up in specs/002-architecture-hardening/quickstart.md
+- [X] T046 [P] Update manual validation notes for desktop and Android hardening scenarios in specs/002-architecture-hardening/quickstart.md
+- [X] T047 Audit hardening modules for mobile-safe Obsidian APIs and no network or Node/Electron runtime use in src/plugin/plugin-context.ts, src/plugin/logger.ts, src/storage/vault-repository.ts, src/ui/views/view-helpers.ts, and src/ui/modals/modal-submit-guard.ts
+- [X] T048 Run `bun run test`, `bun run lint`, and `bun run build` and record any required follow-up in specs/002-architecture-hardening/quickstart.md
 
 ---
 

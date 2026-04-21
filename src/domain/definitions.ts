@@ -1,4 +1,5 @@
 import { uniqueId } from "./ids";
+import { CURRENT_SCHEMA_VERSION } from "../storage/migrations";
 
 export interface BucketDefinition {
   id: string;
@@ -442,7 +443,7 @@ function buildDefaultRegistry(): DefinitionRegistry {
   });
 
   return {
-    schemaVersion: "1.0.0",
+    schemaVersion: CURRENT_SCHEMA_VERSION,
     definitionVersion: 1,
     dailyNotesFolder: "PersOS/daily",
     interventionsFolder: "PersOS/interventions",

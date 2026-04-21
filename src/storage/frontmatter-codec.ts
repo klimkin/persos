@@ -1,6 +1,12 @@
 import { stringify, parse } from "yaml";
-import { DailyEntry, DailyEntryMeta } from "../domain/daily-entry";
-import { InterventionEntry, InterventionMeta } from "../domain/intervention";
+import { DailyEntry } from "../domain/daily-entry";
+import { DefinitionRegistry } from "../domain/definitions";
+import { InterventionEntry } from "../domain/intervention";
+import type { PersosLogger } from "../plugin/logger";
+import { validateDailyEntryRegistryReferences } from "./registry-validation";
+import { migrateDailyEntryFrontmatter } from "./migrations/daily-entry-migrations";
+import { CURRENT_SCHEMA_VERSION } from "./migrations";
+import { migrateInterventionFrontmatter } from "./migrations/intervention-migrations";
 
 const FRONTMATTER_PATTERN = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/;
 const ROOT_KEY_PREFIX = "persos-";
@@ -33,6 +39,11 @@ const INTERVENTION_KEYS = {
 
 type FrontmatterRecord = Record<string, unknown>;
 
+export interface DecodeDailyEntryOptions {
+  registry?: DefinitionRegistry;
+  logger?: PersosLogger;
+}
+
 function splitFrontmatter(content: string): { frontmatter: string; body: string } {
   const match = FRONTMATTER_PATTERN.exec(content);
   if (!match) {
@@ -51,56 +62,12 @@ function parseFrontmatter(frontmatter: string): FrontmatterRecord {
   if (!isRecord(parsed)) {
     throw new Error("PersOS note frontmatter must be a YAML object.");
   }
-  if ("persos" in parsed) {
-    throw new Error("Legacy nested PersOS frontmatter is no longer supported. Rewrite the note using flat persos-* properties.");
-  }
   return parsed;
-}
-
-function readString(record: FrontmatterRecord, key: string): string {
-  const value = record[key];
-  if (typeof value !== "string") {
-    throw new Error(`PersOS note is missing string property "${key}".`);
-  }
-  return value;
-}
-
-function readInteger(record: FrontmatterRecord, key: string): number {
-  const value = record[key];
-  if (typeof value !== "number" || !Number.isInteger(value)) {
-    throw new Error(`PersOS note is missing integer property "${key}".`);
-  }
-  return value;
-}
-
-function readStringArray(record: FrontmatterRecord, key: string): string[] {
-  const value = record[key];
-  if (!Array.isArray(value) || value.some((item) => typeof item !== "string")) {
-    throw new Error(`PersOS note is missing string-list property "${key}".`);
-  }
-  return [...value];
-}
-
-function collectScores(record: FrontmatterRecord): Record<string, number> {
-  return Object.fromEntries(
-    Object.entries(record)
-      .filter(([key]) => key.startsWith(SCORE_KEY_PREFIX))
-      .map(([key, value]) => {
-        if (typeof value !== "number" || !Number.isInteger(value)) {
-          throw new Error(`PersOS score property "${key}" must be an integer.`);
-        }
-        const metricId = key.slice(SCORE_KEY_PREFIX.length);
-        if (!metricId) {
-          throw new Error("PersOS score properties must include a metric id suffix.");
-        }
-        return [metricId, value];
-      })
-  );
 }
 
 export function encodeDailyEntry(entry: DailyEntry): string {
   const frontmatter: FrontmatterRecord = {
-    [DAILY_ENTRY_KEYS.schemaVersion]: entry.meta.schemaVersion,
+    [DAILY_ENTRY_KEYS.schemaVersion]: CURRENT_SCHEMA_VERSION,
     [DAILY_ENTRY_KEYS.entryType]: entry.meta.entryType,
     [DAILY_ENTRY_KEYS.entryDate]: entry.meta.entryDate,
     [DAILY_ENTRY_KEYS.definitionVersion]: entry.meta.definitionVersion,
@@ -117,28 +84,24 @@ export function encodeDailyEntry(entry: DailyEntry): string {
   return `---\n${stringify(frontmatter).trimEnd()}\n---\n${entry.story ?? ""}`;
 }
 
-export function decodeDailyEntry(content: string): DailyEntry {
+export function decodeDailyEntry(content: string, options: DecodeDailyEntryOptions = {}): DailyEntry {
   const { frontmatter, body } = splitFrontmatter(content);
   const parsed = parseFrontmatter(frontmatter);
-  return {
-    meta: {
-      schemaVersion: readString(parsed, DAILY_ENTRY_KEYS.schemaVersion),
-      entryType: readString(parsed, DAILY_ENTRY_KEYS.entryType) as DailyEntryMeta["entryType"],
-      entryDate: readString(parsed, DAILY_ENTRY_KEYS.entryDate),
-      definitionVersion: readInteger(parsed, DAILY_ENTRY_KEYS.definitionVersion),
-      signalThreshold: readInteger(parsed, DAILY_ENTRY_KEYS.signalThreshold),
-      scores: collectScores(parsed),
-      skippedMetricIds: readStringArray(parsed, DAILY_ENTRY_KEYS.skippedMetricIds),
-      flaggedSignalIds: readStringArray(parsed, DAILY_ENTRY_KEYS.flaggedSignalIds),
-      updatedAt: readString(parsed, DAILY_ENTRY_KEYS.updatedAt)
-    },
+  const entry = {
+    meta: migrateDailyEntryFrontmatter(parsed),
     story: body.trim()
   };
+  return options.registry
+    ? validateDailyEntryRegistryReferences(entry, {
+        registry: options.registry,
+        logger: options.logger
+      })
+    : entry;
 }
 
 export function encodeIntervention(entry: InterventionEntry): string {
   const frontmatter: FrontmatterRecord = {
-    [INTERVENTION_KEYS.schemaVersion]: entry.meta.schemaVersion,
+    [INTERVENTION_KEYS.schemaVersion]: CURRENT_SCHEMA_VERSION,
     [INTERVENTION_KEYS.entryType]: entry.meta.entryType,
     [INTERVENTION_KEYS.interventionId]: entry.meta.interventionId,
     [INTERVENTION_KEYS.createdDate]: entry.meta.createdDate,
@@ -158,19 +121,7 @@ export function decodeIntervention(content: string): InterventionEntry {
   const { frontmatter, body } = splitFrontmatter(content);
   const parsed = parseFrontmatter(frontmatter);
   return {
-    meta: {
-      schemaVersion: readString(parsed, INTERVENTION_KEYS.schemaVersion),
-      entryType: readString(parsed, INTERVENTION_KEYS.entryType) as InterventionMeta["entryType"],
-      interventionId: readString(parsed, INTERVENTION_KEYS.interventionId),
-      createdDate: readString(parsed, INTERVENTION_KEYS.createdDate),
-      startDate: readString(parsed, INTERVENTION_KEYS.startDate),
-      targetBucketId: readString(parsed, INTERVENTION_KEYS.targetBucketId),
-      targetBucketNameSnapshot: readString(parsed, INTERVENTION_KEYS.targetBucketNameSnapshot),
-      description: readString(parsed, INTERVENTION_KEYS.description),
-      status: readString(parsed, INTERVENTION_KEYS.status) as InterventionMeta["status"],
-      verdict: readString(parsed, INTERVENTION_KEYS.verdict) as InterventionMeta["verdict"],
-      updatedAt: readString(parsed, INTERVENTION_KEYS.updatedAt)
-    },
+    meta: migrateInterventionFrontmatter(parsed),
     notes: body.trim()
   };
 }

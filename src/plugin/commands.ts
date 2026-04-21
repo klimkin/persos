@@ -25,8 +25,8 @@ export function registerPersosCommands(plugin: PersosPlugin): void {
     id: "start-daily-check-in",
     name: "Start Daily Check-In",
     callback: async () => {
-      const today = plugin.today();
-      const existing = (await plugin.repository.getDailyEntry(today)) as DailyEntry | null;
+      const today = plugin.context.today();
+      const existing = (await plugin.context.repository.getDailyEntry(today)) as DailyEntry | null;
       new DailyCheckinModal(plugin.app, plugin, existing).open();
     }
   });
@@ -59,8 +59,8 @@ export function registerPersosCommands(plugin: PersosPlugin): void {
     id: "add-intervention",
     name: "Add Intervention",
     callback: async () => {
-      const interventions = await plugin.repository.listInterventions();
-      const hasOverlap = plugin.hasInterventionOverlap(interventions, plugin.today());
+      const interventions = await plugin.context.repository.listInterventions();
+      const hasOverlap = plugin.hasInterventionOverlap(interventions, plugin.context.today());
       if (hasOverlap) {
         new Notice("An active intervention is still in its 7-day evaluation window.");
       }

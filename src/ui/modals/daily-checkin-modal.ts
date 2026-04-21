@@ -1,14 +1,16 @@
-import { ButtonComponent, Modal, Notice } from "obsidian";
+import { ButtonComponent, Modal } from "obsidian";
 import { DailyEntry } from "../../domain/daily-entry";
 import type PersosPlugin from "../../plugin/lifecycle";
 import { CheckinSession } from "../../domain/checkin-session";
+import { ModalSubmitGuard } from "./modal-submit-guard";
 
 export class DailyCheckinModal extends Modal {
   private readonly session: CheckinSession;
+  private readonly submitGuard = new ModalSubmitGuard();
 
   constructor(app: PersosPlugin["app"], private readonly plugin: PersosPlugin, existingEntry: DailyEntry | null = null) {
     super(app);
-    this.session = new CheckinSession(this.plugin.getRegistry(), existingEntry);
+    this.session = new CheckinSession(this.plugin.context.getRegistry(), existingEntry);
   }
 
   override onOpen(): void {
@@ -134,17 +136,25 @@ export class DailyCheckinModal extends Modal {
         this.session.goBack();
         void this.render();
       });
-    new ButtonComponent(actions)
+    const submitButton = new ButtonComponent(actions)
       .setButtonText("Submit")
       .setCta()
-      .onClick(() => void this.submit());
+      .onClick(() => void this.submit(submitButton));
   }
 
-  private async submit(): Promise<void> {
-    const entry = this.session.buildEntry(this.plugin.today());
-    await this.plugin.repository.saveDailyEntry(entry);
-    await this.plugin.refreshViews();
-    new Notice("PersOS daily check-in saved.");
-    this.close();
+  private async submit(button?: ButtonComponent): Promise<void> {
+    const entry = this.session.buildEntry(this.plugin.context.today(), this.plugin.context.now());
+    await this.submitGuard.run({
+      event: "daily_checkin_submit_failed",
+      logger: this.plugin.context.logger,
+      button,
+      successNotice: "PersOS daily check-in saved.",
+      failureNotice: "PersOS could not save this check-in.",
+      action: async () => {
+        await this.plugin.context.repository.saveDailyEntry(entry);
+        await this.plugin.refreshViews();
+      },
+      onSuccess: () => this.close()
+    });
   }
 }

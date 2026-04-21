@@ -1,5 +1,6 @@
 import { DailyEntry } from "../../src/domain/daily-entry";
 import { InterventionEntry } from "../../src/domain/intervention";
+import { CURRENT_SCHEMA_VERSION } from "../../src/storage/migrations";
 
 export function makeDailyEntry(
   entryDate: string,
@@ -10,7 +11,7 @@ export function makeDailyEntry(
 ): DailyEntry {
   return {
     meta: {
-      schemaVersion: "1.0.0",
+      schemaVersion: CURRENT_SCHEMA_VERSION,
       entryType: "daily-entry",
       entryDate,
       definitionVersion: 1,
@@ -31,7 +32,7 @@ export function makeIntervention(
 ): InterventionEntry {
   return {
     meta: {
-      schemaVersion: "1.0.0",
+      schemaVersion: CURRENT_SCHEMA_VERSION,
       entryType: "intervention",
       interventionId: `${startDate}-${description.replace(/\s+/g, "-")}`,
       createdDate: startDate,

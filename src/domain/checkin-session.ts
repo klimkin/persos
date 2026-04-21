@@ -1,5 +1,6 @@
 import { DailyEntry } from "./daily-entry";
 import { DefinitionRegistry, orderedCheckinMetrics, signalsForMetric } from "./definitions";
+import { CURRENT_SCHEMA_VERSION } from "../storage/migrations";
 
 type SessionStage = "score" | "signals" | "story";
 
@@ -141,11 +142,11 @@ export class CheckinSession {
     return this.current.stage === "story";
   }
 
-  buildEntry(entryDate: string): DailyEntry {
+  buildEntry(entryDate: string, updatedAt = new Date().toISOString()): DailyEntry {
     const flaggedSignalIds = [...this.signalSelections.values()].flatMap((set) => [...set]);
     return {
       meta: {
-        schemaVersion: this.registry.schemaVersion,
+        schemaVersion: CURRENT_SCHEMA_VERSION,
         entryType: "daily-entry",
         entryDate,
         definitionVersion: this.registry.definitionVersion,
@@ -153,7 +154,7 @@ export class CheckinSession {
         scores: Object.fromEntries(this.scores),
         skippedMetricIds: [...this.skipped],
         flaggedSignalIds,
-        updatedAt: new Date().toISOString()
+        updatedAt
       },
       story: this.story.trim()
     };

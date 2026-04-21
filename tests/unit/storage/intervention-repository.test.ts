@@ -2,9 +2,12 @@ import { describe, expect, it } from "vitest";
 import { VaultRepository } from "../../../src/storage/vault-repository";
 import { DEFAULT_REGISTRY } from "../../../src/domain/definitions";
 import { makeIntervention } from "../../fixtures/daily-entry-fixtures";
+import { encodeIntervention } from "../../../src/storage/frontmatter-codec";
 
 class FakeVault {
   private readonly files = new Map<string, string>();
+  createCalls = 0;
+  modifyCalls = 0;
 
   getFiles() {
     return [...this.files.keys()].map((path) => ({ path }));
@@ -24,11 +27,17 @@ class FakeVault {
   }
 
   async create(path: string, payload: string) {
+    this.createCalls += 1;
     this.files.set(path, payload);
   }
 
   async modify(file: { path: string }, payload: string) {
+    this.modifyCalls += 1;
     this.files.set(file.path, payload);
+  }
+
+  seed(path: string, payload: string) {
+    this.files.set(path, payload);
   }
 }
 
@@ -56,5 +65,17 @@ describe("VaultRepository interventions", () => {
     expect(interventions[0]?.meta.status).toBe("archived");
     expect(interventions[0]?.meta.verdict).toBe("improved");
     expect(interventions[0]?.notes).toContain("Stable improvement.");
+  });
+
+  it("does not rewrite notes during read-only intervention access", async () => {
+    const vault = new FakeVault();
+    vault.seed("PersOS/interventions/2026-04-15-caffeine-cutoff.md", encodeIntervention(makeIntervention("2026-04-15")));
+    const app = { vault } as unknown as ConstructorParameters<typeof VaultRepository>[0];
+    const repository = new VaultRepository(app, () => DEFAULT_REGISTRY);
+
+    await expect(repository.listInterventions()).resolves.toHaveLength(1);
+
+    expect(vault.createCalls).toBe(0);
+    expect(vault.modifyCalls).toBe(0);
   });
 });

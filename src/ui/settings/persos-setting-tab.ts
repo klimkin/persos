@@ -1,4 +1,4 @@
-import { App, PluginSettingTab, Setting } from "obsidian";
+import { App, Notice, PluginSettingTab, Setting } from "obsidian";
 import { metricsForBucket, signalsForMetric } from "../../domain/definitions";
 import type PersosPlugin from "../../plugin/lifecycle";
 
@@ -18,8 +18,9 @@ export class PersosSettingTab extends PluginSettingTab {
       .setName("Daily notes folder")
       .addText((text) =>
         text.setValue(registry.dailyNotesFolder).onChange(async (value) => {
-          this.plugin.definitionStore.setFolders(value, this.plugin.getRegistry().interventionsFolder);
-          await this.plugin.persistRegistry();
+          await this.persistRegistryChange(() => {
+            this.plugin.definitionStore.setFolders(value, this.plugin.getRegistry().interventionsFolder);
+          });
         })
       );
 
@@ -27,8 +28,9 @@ export class PersosSettingTab extends PluginSettingTab {
       .setName("Interventions folder")
       .addText((text) =>
         text.setValue(registry.interventionsFolder).onChange(async (value) => {
-          this.plugin.definitionStore.setFolders(this.plugin.getRegistry().dailyNotesFolder, value);
-          await this.plugin.persistRegistry();
+          await this.persistRegistryChange(() => {
+            this.plugin.definitionStore.setFolders(this.plugin.getRegistry().dailyNotesFolder, value);
+          });
         })
       );
 
@@ -41,8 +43,9 @@ export class PersosSettingTab extends PluginSettingTab {
           .setValue(registry.signalThreshold)
           .setDynamicTooltip()
           .onChange(async (value) => {
-            this.plugin.definitionStore.setSignalThreshold(value);
-            await this.plugin.persistRegistry();
+            await this.persistRegistryChange(() => {
+              this.plugin.definitionStore.setSignalThreshold(value);
+            });
           })
       );
 
@@ -53,8 +56,9 @@ export class PersosSettingTab extends PluginSettingTab {
         .setName("Bucket name")
         .addText((text) =>
           text.setValue(bucket.displayName).onChange(async (value) => {
-            this.plugin.definitionStore.renameBucket(bucket.id, value);
-            await this.plugin.persistRegistry();
+            await this.persistRegistryChange(() => {
+              this.plugin.definitionStore.renameBucket(bucket.id, value);
+            });
           })
         );
 
@@ -63,41 +67,43 @@ export class PersosSettingTab extends PluginSettingTab {
         metricSetting
           .addText((text) =>
             text.setValue(metric.displayName).setPlaceholder("Metric name").onChange(async (value) => {
-              this.plugin.definitionStore.updateMetric(metric.id, {
-                displayName: value,
-                hint: metric.hint
+              await this.persistRegistryChange(() => {
+                this.plugin.definitionStore.updateMetric(metric.id, {
+                  displayName: value,
+                  hint: metric.hint
+                });
               });
-              await this.plugin.persistRegistry();
             })
           )
           .addText((text) =>
             text.setValue(metric.hint).setPlaceholder("Hint").onChange(async (value) => {
-              this.plugin.definitionStore.updateMetric(metric.id, {
-                displayName: metric.displayName,
-                hint: value
+              await this.persistRegistryChange(() => {
+                this.plugin.definitionStore.updateMetric(metric.id, {
+                  displayName: metric.displayName,
+                  hint: value
+                });
               });
-              await this.plugin.persistRegistry();
             })
           )
           .addExtraButton((button) =>
             button.setIcon("up-chevron-glyph").setTooltip("Move up").onClick(async () => {
-              this.plugin.definitionStore.moveMetric(metric.id, -1);
-              await this.plugin.persistRegistry();
-              this.display();
+              await this.persistRegistryChange(() => {
+                this.plugin.definitionStore.moveMetric(metric.id, -1);
+              }, true);
             })
           )
           .addExtraButton((button) =>
             button.setIcon("down-chevron-glyph").setTooltip("Move down").onClick(async () => {
-              this.plugin.definitionStore.moveMetric(metric.id, 1);
-              await this.plugin.persistRegistry();
-              this.display();
+              await this.persistRegistryChange(() => {
+                this.plugin.definitionStore.moveMetric(metric.id, 1);
+              }, true);
             })
           )
           .addExtraButton((button) =>
             button.setIcon("trash").setTooltip("Remove metric").onClick(async () => {
-              this.plugin.definitionStore.removeMetric(metric.id);
-              await this.plugin.persistRegistry();
-              this.display();
+              await this.persistRegistryChange(() => {
+                this.plugin.definitionStore.removeMetric(metric.id);
+              }, true);
             })
           );
 
@@ -106,15 +112,16 @@ export class PersosSettingTab extends PluginSettingTab {
             .setName(`Signal: ${signal.displayName}`)
             .addText((text) =>
               text.setValue(signal.displayName).onChange(async (value) => {
-                this.plugin.definitionStore.updateSignal(signal.id, value);
-                await this.plugin.persistRegistry();
+                await this.persistRegistryChange(() => {
+                  this.plugin.definitionStore.updateSignal(signal.id, value);
+                });
               })
             )
             .addExtraButton((button) =>
               button.setIcon("trash").setTooltip("Remove signal").onClick(async () => {
-                this.plugin.definitionStore.removeSignal(signal.id);
-                await this.plugin.persistRegistry();
-                this.display();
+                await this.persistRegistryChange(() => {
+                  this.plugin.definitionStore.removeSignal(signal.id);
+                }, true);
               })
             );
         }
@@ -123,9 +130,9 @@ export class PersosSettingTab extends PluginSettingTab {
           .setName(`Add signal to ${metric.displayName}`)
           .addButton((button) =>
             button.setButtonText("Add Signal").onClick(async () => {
-              this.plugin.definitionStore.addSignal(metric.id, "New signal");
-              await this.plugin.persistRegistry();
-              this.display();
+              await this.persistRegistryChange(() => {
+                this.plugin.definitionStore.addSignal(metric.id, "New signal");
+              }, true);
             })
           );
       }
@@ -134,11 +141,32 @@ export class PersosSettingTab extends PluginSettingTab {
         .setName(`Add metric to ${bucket.displayName}`)
         .addButton((button) =>
           button.setButtonText("Add Metric").onClick(async () => {
-            this.plugin.definitionStore.addMetric(bucket.id, "New metric", "Add hint text");
-            await this.plugin.persistRegistry();
-            this.display();
+            await this.persistRegistryChange(() => {
+              this.plugin.definitionStore.addMetric(bucket.id, "New metric", "Add hint text");
+            }, true);
           })
         );
+    }
+  }
+
+  private async persistRegistryChange(apply: () => void, redisplay = false): Promise<void> {
+    const previous = this.plugin.getRegistry();
+    try {
+      apply();
+      await this.plugin.persistRegistry();
+      if (redisplay) {
+        this.display();
+      }
+    } catch (error) {
+      this.plugin.definitionStore.replaceRegistry(previous);
+      this.plugin.settings.registry = previous;
+      this.plugin.context.logger.error("settings_persist_failed", {
+        message: error instanceof Error ? error.message : String(error)
+      });
+      new Notice("PersOS could not save settings.");
+      if (redisplay) {
+        this.display();
+      }
     }
   }
 }

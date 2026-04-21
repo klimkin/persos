@@ -17,7 +17,8 @@ export function buildSignalFrequencyFindings(
   entries: DailyEntry[],
   registry: DefinitionRegistry
 ): SignalFrequencyFinding[] {
-  const signalIds = new Set(entries.flatMap((entry) => entry.meta.flaggedSignalIds));
+  const knownSignals = signalMap(registry);
+  const signalIds = new Set(entries.flatMap((entry) => entry.meta.flaggedSignalIds).filter((id) => knownSignals.has(id)));
   const recent = trailingEntries(entries, 30);
   const signalCounts = [...signalIds].map((signalId) => {
     const totalCount = entries.filter((entry) => entry.meta.flaggedSignalIds.includes(signalId)).length;

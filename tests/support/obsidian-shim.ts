@@ -121,7 +121,15 @@ export class Modal {
 }
 
 export class Notice {
-  constructor(public message: string) {}
+  static messages: string[] = [];
+
+  constructor(public message: string) {
+    Notice.messages.push(message);
+  }
+
+  static clear(): void {
+    Notice.messages = [];
+  }
 }
 
 export class ButtonComponent {

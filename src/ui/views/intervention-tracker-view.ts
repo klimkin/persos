@@ -4,6 +4,7 @@ import type PersosPlugin from "../../plugin/lifecycle";
 import { CloseInterventionModal } from "../modals/close-intervention-modal";
 import { InterventionModal } from "../modals/intervention-modal";
 import type { InterventionEntry } from "../../domain/intervention";
+import { renderWithBoundary } from "./view-helpers";
 
 export class InterventionTrackerView extends ItemView {
   constructor(leaf: WorkspaceLeaf, private readonly plugin: PersosPlugin) {
@@ -24,34 +25,34 @@ export class InterventionTrackerView extends ItemView {
 
   async refresh(): Promise<void> {
     const container = this.containerEl.children[1] as HTMLElement;
-    container.empty();
-    container.addClass("persos-stack");
-    const [entries, interventions] = await Promise.all([
-      this.plugin.repository.listDailyEntries(),
-      this.plugin.repository.listInterventions()
-    ]);
-    if (!interventions.length) {
-      const empty = container.createDiv({ cls: "persos-empty persos-stack" });
-      empty.createEl("h3", { text: "No interventions yet" });
-      const button = empty.createEl("button", { text: "Add Intervention" });
-      button.addEventListener("click", () => {
-        new InterventionModal(this.plugin.app, this.plugin).open();
-      });
-      return;
-    }
+    await renderWithBoundary(container, async () => {
+      const [entries, interventions] = await Promise.all([
+        this.plugin.context.repository.listDailyEntries(),
+        this.plugin.context.repository.listInterventions()
+      ]);
+      if (!interventions.length) {
+        const empty = container.createDiv({ cls: "persos-empty persos-stack" });
+        empty.createEl("h3", { text: "No interventions yet" });
+        const button = empty.createEl("button", { text: "Add Intervention" });
+        button.addEventListener("click", () => {
+          new InterventionModal(this.plugin.app, this.plugin).open();
+        });
+        return;
+      }
 
-    const current = interventions.filter((intervention) => intervention.meta.status !== "archived");
-    const archived = interventions.filter((intervention) => intervention.meta.status === "archived");
+      const current = interventions.filter((intervention) => intervention.meta.status !== "archived");
+      const archived = interventions.filter((intervention) => intervention.meta.status === "archived");
 
-    if (current.length) {
-      container.createEl("h3", { text: "Current interventions" });
-      current.forEach((intervention) => this.renderInterventionCard(container, entries, intervention, true));
-    }
+      if (current.length) {
+        container.createEl("h3", { text: "Current interventions" });
+        current.forEach((intervention) => this.renderInterventionCard(container, entries, intervention, true));
+      }
 
-    if (archived.length) {
-      container.createEl("h3", { text: "Archived history" });
-      archived.forEach((intervention) => this.renderInterventionCard(container, entries, intervention, false));
-    }
+      if (archived.length) {
+        container.createEl("h3", { text: "Archived history" });
+        archived.forEach((intervention) => this.renderInterventionCard(container, entries, intervention, false));
+      }
+    }, this.plugin.context.logger, "Intervention tracker");
   }
 
   private renderInterventionCard(
@@ -60,7 +61,7 @@ export class InterventionTrackerView extends ItemView {
     intervention: InterventionEntry,
     isClosable: boolean
   ): void {
-    const evaluation = evaluateIntervention(entries, this.plugin.getRegistry(), intervention);
+    const evaluation = evaluateIntervention(entries, this.plugin.context.getRegistry(), intervention);
     const card = container.createDiv({ cls: "persos-card persos-stack" });
     card.createEl("h3", { text: intervention.meta.description });
     card.createEl("p", { text: `Target bucket: ${intervention.meta.targetBucketNameSnapshot}` });

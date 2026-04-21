@@ -15,4 +15,14 @@ describe("signal frequency", () => {
     );
     expect(finding?.cooccurringSignalIds).toContain("late-caffeine-dependence");
   });
+
+  it("excludes orphan signal ids from current findings", () => {
+    const entries = [
+      makeDailyEntry("2026-04-10", { "sleep-quality": 1 }, ["afternoon-crash", "removed-signal"])
+    ];
+    const findings = buildSignalFrequencyFindings(entries, DEFAULT_REGISTRY);
+
+    expect(findings.map((finding) => finding.signalId)).toContain("afternoon-crash");
+    expect(findings.map((finding) => finding.signalId)).not.toContain("removed-signal");
+  });
 });

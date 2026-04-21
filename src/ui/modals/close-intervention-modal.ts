@@ -1,13 +1,15 @@
-import { ButtonComponent, Modal, Notice } from "obsidian";
+import { ButtonComponent, Modal } from "obsidian";
 import {
   closeInterventionEntry,
   evaluateIntervention
 } from "../../analytics/interventions";
 import type { InterventionEntry } from "../../domain/intervention";
 import type PersosPlugin from "../../plugin/lifecycle";
+import { ModalSubmitGuard } from "./modal-submit-guard";
 
 export class CloseInterventionModal extends Modal {
   private note = "";
+  private readonly submitGuard = new ModalSubmitGuard();
 
   constructor(
     app: PersosPlugin["app"],
@@ -26,8 +28,8 @@ export class CloseInterventionModal extends Modal {
     contentEl.empty();
     contentEl.addClass("persos-stack");
 
-    const entries = await this.plugin.repository.listDailyEntries();
-    const evaluation = evaluateIntervention(entries, this.plugin.getRegistry(), this.intervention);
+    const entries = await this.plugin.context.repository.listDailyEntries();
+    const evaluation = evaluateIntervention(entries, this.plugin.context.getRegistry(), this.intervention);
 
     contentEl.createEl("h3", { text: "Close Intervention" });
     contentEl.createEl("p", { text: this.intervention.meta.description });
@@ -61,23 +63,31 @@ export class CloseInterventionModal extends Modal {
 
     const actions = contentEl.createDiv({ cls: "persos-action-row" });
     new ButtonComponent(actions).setButtonText("Cancel").onClick(() => this.close());
-    new ButtonComponent(actions)
+    const closeButton = new ButtonComponent(actions)
       .setButtonText("Close Intervention")
       .setCta()
-      .onClick(() => void this.submit());
+      .onClick(() => void this.submit(closeButton));
   }
 
-  private async submit(): Promise<void> {
-    const entries = await this.plugin.repository.listDailyEntries();
-    const evaluation = evaluateIntervention(entries, this.plugin.getRegistry(), this.intervention);
-    const archived = closeInterventionEntry(this.intervention, evaluation, {
-      closedAt: new Date().toISOString(),
-      note: this.note
-    });
+  private async submit(button?: ButtonComponent): Promise<void> {
+    await this.submitGuard.run({
+      event: "close_intervention_submit_failed",
+      logger: this.plugin.context.logger,
+      button,
+      successNotice: "PersOS intervention archived.",
+      failureNotice: "PersOS could not archive this intervention.",
+      action: async () => {
+        const entries = await this.plugin.context.repository.listDailyEntries();
+        const evaluation = evaluateIntervention(entries, this.plugin.context.getRegistry(), this.intervention);
+        const archived = closeInterventionEntry(this.intervention, evaluation, {
+          closedAt: this.plugin.context.now(),
+          note: this.note
+        });
 
-    await this.plugin.repository.saveIntervention(archived);
-    await this.plugin.refreshViews();
-    new Notice("PersOS intervention archived.");
-    this.close();
+        await this.plugin.context.repository.saveIntervention(archived);
+        await this.plugin.refreshViews();
+      },
+      onSuccess: () => this.close()
+    });
   }
 }
