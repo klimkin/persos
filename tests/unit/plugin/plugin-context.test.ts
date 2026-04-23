@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest";
 import { createPluginContext } from "../../../src/plugin/plugin-context";
 import { cloneRegistry, DEFAULT_REGISTRY } from "../../../src/domain/definitions";
 import { RecordingLogger } from "../../support/recording-logger";
+import { cloneDefaultLlmSettings } from "../../../src/llm";
 
 describe("PluginContext", () => {
   it("reads settings, registry, date, and time lazily", () => {
     let settings = {
       registry: cloneRegistry(DEFAULT_REGISTRY),
-      migrationCompletedFor: {}
+      migrationCompletedFor: {},
+      llm: cloneDefaultLlmSettings()
     };
     let registry = cloneRegistry(DEFAULT_REGISTRY);
     let today = "2026-04-15";

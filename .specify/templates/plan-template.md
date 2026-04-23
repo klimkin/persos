@@ -21,17 +21,21 @@
 **Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]  
 **Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]  
 **Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]  
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]  
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]  
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]  
+**Target Platform**: [e.g., Obsidian desktop + mobile plugin, Linux server, WASM or NEEDS CLARIFICATION]
+**Project Type**: [e.g., single-project Obsidian plugin, library/cli/web-service/compiler or NEEDS CLARIFICATION]
+**Performance Goals**: [domain-specific, e.g., startup impact <100ms, bounded payload sizes, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: [domain-specific, e.g., mobile-safe Obsidian APIs, no Node/Electron runtime APIs, offline-capable or NEEDS CLARIFICATION]
 **Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+[Gates determined based on constitution file. For this Obsidian plugin,
+cover at minimum: single mobile-safe plugin artifact; `manifest.json`
+`isDesktopOnly: false`; no Node/Electron runtime APIs; vault-native
+storage; bounded startup/sync/bundle impact; and desktop plus risk-based
+mobile Obsidian validation.]
 
 ## Project Structure
 

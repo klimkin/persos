@@ -40,25 +40,7 @@ export class Plugin {
 export class PluginSettingTab {
   app: unknown;
   plugin: unknown;
-  containerEl = {
-    empty() {},
-    createDiv() {
-      return {
-        empty() {},
-        addClass() {},
-        setText() {},
-        createDiv() {
-          return this;
-        },
-        createEl() {
-          return {};
-        }
-      };
-    },
-    createEl() {
-      return {};
-    }
-  };
+  containerEl = createElementShim();
 
   constructor(app: unknown, plugin: unknown) {
     this.app = app;
@@ -67,25 +49,7 @@ export class PluginSettingTab {
 }
 
 export class ItemView {
-  contentEl = {
-    empty() {},
-    createDiv() {
-      return {
-        empty() {},
-        addClass() {},
-        setText() {},
-        createDiv() {
-          return this;
-        },
-        createEl() {
-          return {};
-        }
-      };
-    },
-    createEl() {
-      return {};
-    }
-  };
+  contentEl = createElementShim();
 
   constructor(public leaf: unknown) {}
 }
@@ -93,25 +57,7 @@ export class ItemView {
 export class WorkspaceLeaf {}
 
 export class Modal {
-  contentEl = {
-    empty() {},
-    createDiv() {
-      return {
-        empty() {},
-        addClass() {},
-        setText() {},
-        createDiv() {
-          return this;
-        },
-        createEl() {
-          return {};
-        }
-      };
-    },
-    createEl() {
-      return {};
-    }
-  };
+  contentEl = createElementShim();
 
   constructor(public app: unknown) {}
 
@@ -133,9 +79,13 @@ export class Notice {
 }
 
 export class ButtonComponent {
+  text = "";
+  clickHandler: (() => unknown) | null = null;
+
   constructor(public containerEl: unknown) {}
 
-  setButtonText(): this {
+  setButtonText(value: string): this {
+    this.text = value;
     return this;
   }
 
@@ -143,42 +93,61 @@ export class ButtonComponent {
     return this;
   }
 
-  onClick(): this {
+  onClick(handler: () => unknown): this {
+    this.clickHandler = handler;
     return this;
+  }
+
+  click(): unknown {
+    return this.clickHandler?.();
   }
 }
 
 export class Setting {
+  static records: Setting[] = [];
+  name = "";
+  desc = "";
+  heading = false;
+  texts: TextComponent[] = [];
+  toggles: ToggleComponent[] = [];
+  dropdowns: DropdownComponent[] = [];
+  buttons: ButtonComponent[] = [];
+  extraButtons: ExtraButtonComponent[] = [];
+
   constructor(public containerEl: unknown) {}
 
-  setName(): this {
+  static clear(): void {
+    Setting.records = [];
+  }
+
+  setName(value: string | DocumentFragment): this {
+    this.name = String(value);
+    Setting.records.push(this);
     return this;
   }
 
-  setDesc(): this {
+  setDesc(value: string | DocumentFragment): this {
+    this.desc = String(value);
     return this;
   }
 
   setHeading(): this {
+    this.heading = true;
     return this;
   }
 
-  addText(cb: (value: {
-    setValue: (value: string) => unknown;
-    setPlaceholder: (value: string) => unknown;
-    onChange: (handler: (value: string) => unknown) => unknown;
-  }) => unknown): this {
-    cb({
-      setValue() {
-        return this;
-      },
-      setPlaceholder() {
-        return this;
-      },
-      onChange() {
-        return this;
-      }
-    });
+  setClass(): this {
+    return this;
+  }
+
+  setDisabled(): this {
+    return this;
+  }
+
+  addText(cb: (value: TextComponent) => unknown): this {
+    const text = new TextComponent(this.containerEl);
+    this.texts.push(text);
+    cb(text);
     return this;
   }
 
@@ -206,30 +175,202 @@ export class Setting {
   }
 
   addButton(cb: (button: ButtonComponent) => unknown): this {
-    cb(new ButtonComponent(this.containerEl));
+    const button = new ButtonComponent(this.containerEl);
+    this.buttons.push(button);
+    cb(button);
     return this;
   }
 
-  addExtraButton(cb: (button: {
-    setIcon: (name: string) => unknown;
-    setTooltip: (value: string) => unknown;
-    onClick: (handler: () => unknown) => unknown;
-  }) => unknown): this {
-    cb({
-      setIcon() {
-        return this;
-      },
-      setTooltip() {
-        return this;
-      },
-      onClick() {
-        return this;
-      }
-    });
+  addToggle(cb: (toggle: ToggleComponent) => unknown): this {
+    const toggle = new ToggleComponent(this.containerEl);
+    this.toggles.push(toggle);
+    cb(toggle);
+    return this;
+  }
+
+  addDropdown(cb: (dropdown: DropdownComponent) => unknown): this {
+    const dropdown = new DropdownComponent(this.containerEl);
+    this.dropdowns.push(dropdown);
+    cb(dropdown);
+    return this;
+  }
+
+  addExtraButton(cb: (button: ExtraButtonComponent) => unknown): this {
+    const button = new ExtraButtonComponent(this.containerEl);
+    this.extraButtons.push(button);
+    cb(button);
     return this;
   }
 }
 
 export class TFile {
   constructor(public path: string) {}
+}
+
+export class TextComponent {
+  value = "";
+  placeholder = "";
+  disabled = false;
+  changeHandler: ((value: string) => unknown) | null = null;
+  inputEl = createInputShim();
+
+  constructor(public containerEl: unknown) {}
+
+  setValue(value: string): this {
+    this.value = value;
+    this.inputEl.value = value;
+    return this;
+  }
+
+  setPlaceholder(value: string): this {
+    this.placeholder = value;
+    return this;
+  }
+
+  setDisabled(value: boolean): this {
+    this.disabled = value;
+    return this;
+  }
+
+  onChange(handler: (value: string) => unknown): this {
+    this.changeHandler = handler;
+    return this;
+  }
+
+  async change(value: string): Promise<void> {
+    this.value = value;
+    this.inputEl.value = value;
+    await this.changeHandler?.(value);
+  }
+}
+
+export class ToggleComponent {
+  value = false;
+  changeHandler: ((value: boolean) => unknown) | null = null;
+
+  constructor(public containerEl: unknown) {}
+
+  setValue(value: boolean): this {
+    this.value = value;
+    return this;
+  }
+
+  onChange(handler: (value: boolean) => unknown): this {
+    this.changeHandler = handler;
+    return this;
+  }
+
+  async change(value: boolean): Promise<void> {
+    this.value = value;
+    await this.changeHandler?.(value);
+  }
+}
+
+export class DropdownComponent {
+  value = "";
+  options: Record<string, string> = {};
+  changeHandler: ((value: string) => unknown) | null = null;
+
+  constructor(public containerEl: unknown) {}
+
+  addOption(value: string, display: string): this {
+    this.options[value] = display;
+    return this;
+  }
+
+  addOptions(options: Record<string, string>): this {
+    this.options = { ...this.options, ...options };
+    return this;
+  }
+
+  setValue(value: string): this {
+    this.value = value;
+    return this;
+  }
+
+  onChange(handler: (value: string) => unknown): this {
+    this.changeHandler = handler;
+    return this;
+  }
+
+  async change(value: string): Promise<void> {
+    this.value = value;
+    await this.changeHandler?.(value);
+  }
+}
+
+export class ExtraButtonComponent {
+  icon = "";
+  tooltip = "";
+  clickHandler: (() => unknown) | null = null;
+
+  constructor(public containerEl: unknown) {}
+
+  setIcon(name: string): this {
+    this.icon = name;
+    return this;
+  }
+
+  setTooltip(value: string): this {
+    this.tooltip = value;
+    return this;
+  }
+
+  onClick(handler: () => unknown): this {
+    this.clickHandler = handler;
+    return this;
+  }
+
+  click(): unknown {
+    return this.clickHandler?.();
+  }
+}
+
+export async function requestUrl(): Promise<never> {
+  throw new Error("requestUrl was not mocked.");
+}
+
+function createElementShim() {
+  return {
+    children: [] as unknown[],
+    empty() {
+      this.children = [];
+      Setting.clear();
+    },
+    addClass() {},
+    setText() {},
+    createDiv() {
+      const child = createElementShim();
+      this.children.push(child);
+      return child;
+    },
+    createEl() {
+      const child = createElementShim();
+      this.children.push(child);
+      return child;
+    }
+  };
+}
+
+function createInputShim() {
+  const listeners: Record<string, Array<() => void>> = {};
+  return {
+    type: "text",
+    value: "",
+    addEventListener(event: string, handler: () => void) {
+      listeners[event] = [...(listeners[event] ?? []), handler];
+    },
+    dispatchEvent(event: { type: string }) {
+      for (const handler of listeners[event.type] ?? []) {
+        handler();
+      }
+      return true;
+    },
+    focus() {
+      this.dispatchEvent({ type: "focus" });
+    },
+    blur() {
+      this.dispatchEvent({ type: "blur" });
+    }
+  };
 }

@@ -20,6 +20,7 @@ description: "Task list template for feature implementation"
 
 ## Path Conventions
 
+- **Obsidian plugin**: root `main.ts`, `manifest.json`, `styles.css`; implementation under `src/`; tests under `tests/`
 - **Single project**: `src/`, `tests/` at repository root
 - **Web app**: `backend/src/`, `frontend/src/`
 - **Mobile**: `api/src/`, `ios/src/` or `android/src/`
@@ -155,6 +156,7 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] TXXX Performance optimization across all stories
 - [ ] TXXX [P] Additional unit tests (if requested) in tests/unit/
 - [ ] TXXX Security hardening
+- [ ] TXXX Audit Obsidian plugin compatibility: mobile-safe APIs, no Node/Electron runtime APIs, and `manifest.json` `isDesktopOnly: false`
 - [ ] TXXX Run quickstart.md validation
 
 ---

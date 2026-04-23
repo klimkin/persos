@@ -1,5 +1,12 @@
 import { App, Notice, PluginSettingTab, Setting } from "obsidian";
 import { metricsForBucket, signalsForMetric } from "../../domain/definitions";
+import {
+  clearLlmCallLog,
+  DEFAULT_LLM_MODEL,
+  getEffectiveLlmModel,
+  recentLlmCallLog,
+  requestTypeDisplayName
+} from "../../llm";
 import type PersosPlugin from "../../plugin/lifecycle";
 
 export class PersosSettingTab extends PluginSettingTab {
@@ -11,6 +18,8 @@ export class PersosSettingTab extends PluginSettingTab {
     const { containerEl } = this;
     containerEl.empty();
     new Setting(containerEl).setName("PersOS").setHeading();
+
+    this.renderLlmSettings(containerEl);
 
     const registry = this.plugin.getRegistry();
 
@@ -149,6 +158,121 @@ export class PersosSettingTab extends PluginSettingTab {
     }
   }
 
+  private renderLlmSettings(containerEl: HTMLElement): void {
+    const llm = this.plugin.settings.llm;
+    const section = containerEl.createDiv({ cls: "persos-settings-block persos-stack" });
+
+    new Setting(section).setName("LLM").setHeading();
+
+    new Setting(section)
+      .setName("OpenRouter API key")
+      .addText((text) => {
+        text.setValue(llm.openRouterApiKey).setPlaceholder("sk-or-...");
+        text.inputEl.type = "password";
+        text.inputEl.addEventListener("focus", () => {
+          text.inputEl.type = "text";
+        });
+        text.inputEl.addEventListener("blur", () => {
+          text.inputEl.type = "password";
+        });
+        text.onChange(async (value) => {
+          await this.persistLlmChange(() => {
+            llm.openRouterApiKey = value;
+          });
+        });
+      });
+
+    new Setting(section)
+      .setName("Default model")
+      .setDesc(DEFAULT_LLM_MODEL)
+      .addText((text) => text.setValue(DEFAULT_LLM_MODEL).setDisabled(true));
+
+    new Setting(section)
+      .setName("Use custom model")
+      .addToggle((toggle) =>
+        toggle.setValue(llm.useCustomModel).onChange(async (value) => {
+          await this.persistLlmChange(() => {
+            llm.useCustomModel = value;
+          }, true);
+        })
+      );
+
+    if (llm.useCustomModel) {
+      new Setting(section)
+        .setName("Custom model")
+        .addText((text) =>
+          text.setValue(llm.customModelName).setPlaceholder("provider/model").onChange(async (value) => {
+            await this.persistLlmChange(() => {
+              llm.customModelName = value;
+            });
+          })
+        );
+    }
+
+    new Setting(section).setName("Active model").setDesc(getEffectiveLlmModel(llm) || "No custom model selected.");
+
+    new Setting(section)
+      .setName("Signal extraction")
+      .addToggle((toggle) =>
+        toggle.setValue(llm.features.signalExtraction).onChange(async (value) => {
+          await this.persistLlmChange(() => {
+            llm.features.signalExtraction = value;
+          });
+        })
+      );
+
+    new Setting(section)
+      .setName("Period summaries")
+      .addToggle((toggle) =>
+        toggle.setValue(llm.features.periodSummary).onChange(async (value) => {
+          await this.persistLlmChange(() => {
+            llm.features.periodSummary = value;
+          });
+        })
+      );
+
+    new Setting(section)
+      .setName("Intervention suggestions")
+      .addToggle((toggle) =>
+        toggle.setValue(llm.features.interventionSuggestions).onChange(async (value) => {
+          await this.persistLlmChange(() => {
+            llm.features.interventionSuggestions = value;
+          });
+        })
+      );
+
+    new Setting(section)
+      .setName("Privacy")
+      .setDesc("Opted-in LLM workflows send selected, scrubbed wellbeing context to OpenRouter.");
+
+    const recentActivity = recentLlmCallLog(llm.callLog);
+    const activityBlock = section.createDiv({ cls: "persos-settings-block persos-stack" });
+    new Setting(activityBlock)
+      .setName("Recent LLM activity")
+      .setDesc(recentActivity.length ? `${recentActivity.length} recent records` : "No recent activity")
+      .addExtraButton((button) =>
+        button.setIcon("trash").setTooltip("Clear activity").onClick(async () => {
+          await this.persistLlmChange(() => {
+            llm.callLog = clearLlmCallLog();
+          }, true);
+        })
+      );
+
+    for (const record of recentActivity) {
+      new Setting(activityBlock)
+        .setName(requestTypeDisplayName(record.feature))
+        .setDesc(
+          [
+            record.startedAt,
+            record.model,
+            `${record.durationMs}ms`,
+            `${record.approxRequestChars}/${record.approxResponseChars} chars`,
+            record.outcome.ok ? "success" : record.outcome.kind
+          ].join(" | ")
+        );
+    }
+  }
+
   private async persistRegistryChange(apply: () => void, redisplay = false): Promise<void> {
     const previous = this.plugin.getRegistry();
     try {
@@ -164,6 +288,26 @@ export class PersosSettingTab extends PluginSettingTab {
         message: error instanceof Error ? error.message : String(error)
       });
       new Notice("PersOS could not save settings.");
+      if (redisplay) {
+        this.display();
+      }
+    }
+  }
+
+  private async persistLlmChange(apply: () => void, redisplay = false): Promise<void> {
+    const previous = structuredClone(this.plugin.settings.llm);
+    try {
+      apply();
+      await this.plugin.persistSettings();
+      if (redisplay) {
+        this.display();
+      }
+    } catch (error) {
+      this.plugin.settings.llm = previous;
+      this.plugin.context.logger.error("llm_settings_persist_failed", {
+        message: error instanceof Error ? error.message : String(error)
+      });
+      new Notice("PersOS could not save LLM settings.");
       if (redisplay) {
         this.display();
       }

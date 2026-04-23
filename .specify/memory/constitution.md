@@ -1,22 +1,23 @@
 <!--
   Sync Impact Report
   ===================
-  Version change: 0.0.0 → 1.0.0 (initial ratification)
+  Version change: 2.0.0 -> 2.1.0 (Obsidian plugin validation guidance)
   
-  Modified principles: N/A (initial version)
+  Modified principles:
+    - I. Cross-Platform First
+    - IV. Minimal Footprint
+    - Platform & Compatibility Constraints / Obsidian API
+    - Development Workflow / Testing
   
-  Added sections:
-    - Core Principles (5 principles)
-    - Platform & Compatibility Constraints
-    - Development Workflow
-    - Governance
+  Added sections: N/A
   
   Removed sections: N/A
   
   Templates requiring updates:
-    - .specify/templates/plan-template.md ✅ compatible (no changes needed)
-    - .specify/templates/spec-template.md ✅ compatible (no changes needed)
-    - .specify/templates/tasks-template.md ✅ compatible (no changes needed)
+    - .specify/templates/plan-template.md updated
+    - .specify/templates/spec-template.md compatible (no changes needed)
+    - .specify/templates/tasks-template.md updated
+    - .specify/templates/commands/ not present
   
   Follow-up TODOs: none
 -->
@@ -27,20 +28,32 @@
 
 ### I. Cross-Platform First
 
-Every feature MUST run on desktop (Windows, macOS, Linux) AND mobile
-(Android, iOS) Obsidian. Plugin code MUST NOT use Node.js APIs (`fs`,
-`crypto`, `os`, `path`, `child_process`) or Electron APIs.
-`isDesktopOnly` MUST be `false` in `manifest.json`. Use only Web APIs
-and the Obsidian Vault/Plugin API. Platform-specific behavior MUST be
-gated behind `Platform.isAndroidApp` / `Platform.isIosApp` checks.
+PersOS is a single Obsidian plugin, so cross-platform support means one
+plugin artifact that is compatible with current Obsidian desktop and
+mobile runtimes. Runtime plugin code MUST use public Obsidian APIs and
+Web APIs only; it MUST NOT use Node.js APIs (`fs`, `crypto`, `os`,
+`path`, `child_process`) or Electron APIs. `isDesktopOnly` MUST be
+`false` in `manifest.json`. Features MUST NOT require separate native
+iOS/Android code, desktop-only APIs, or platform-specific bundles.
+Platform-specific behavior MUST be gated behind `Platform.isAndroidApp`
+/ `Platform.isIosApp` checks and MUST provide a compatible fallback.
+Plans MUST define validation proportional to feature risk: automated or
+manual runtime API review, live Obsidian desktop validation, and at
+least one live mobile Obsidian validation for UI, storage, or network
+behavior. iOS-specific validation is REQUIRED only when a change uses
+iOS-gated logic, mobile OS behavior known to differ on iOS, or an
+Obsidian API with known iOS-specific constraints.
 
 ### II. Vault-Native Data
 
-All user data MUST be stored as plain Markdown files inside the user's
-Obsidian vault using the Vault adapter API. No external databases, no
-cloud services, no binary blobs. Data MUST remain human-readable and
-portable — a user who disables the plugin keeps full access to their
+All persisted user data MUST be stored as plain Markdown files inside
+the user's Obsidian vault using the Vault adapter API. No external
+databases, no binary blobs. Data MUST remain human-readable and
+portable: a user who disables the plugin keeps full access to their
 data. Settings use `this.loadData()` / `this.saveData()` only.
+Optional provider integrations MUST NOT persist user data outside the
+vault or plugin settings, and MUST minimize any outbound data to the
+specific user-initiated request.
 
 ### III. Bottleneck-Driven Instrumentation
 
@@ -58,7 +71,12 @@ unless strictly justified. Prefer Obsidian's built-in UI components
 (`Setting`, `Modal`, `ItemView`, `MarkdownRenderer`). Bundle size
 MUST stay small — tree-shake aggressively, zero unnecessary
 dependencies. The plugin MUST NOT degrade Obsidian startup time or
-vault sync performance on mobile devices.
+vault sync performance on mobile devices. Every feature plan MUST state
+a bounded performance expectation appropriate to its scope, such as no
+startup or background work, a concrete startup budget, bounded record
+counts, capped payload sizes, or a manual mobile responsiveness check.
+Tasks MUST include verification for any stated startup, sync, bundle,
+or mobile responsiveness risk.
 
 ### V. Single-Variable Change Discipline
 
@@ -71,12 +89,19 @@ optimization strategy.
 ## Platform & Compatibility Constraints
 
 - **Obsidian API**: Target `minAppVersion` compatible with current
-  Android/iOS Obsidian releases.
+  Obsidian desktop and mobile releases. `manifest.json` MUST keep
+  `isDesktopOnly` false unless a separate constitution amendment
+  explicitly narrows platform support.
 - **Build toolchain**: esbuild via Bun. Output is a single `main.js`
   bundle + `manifest.json` + optional `styles.css`.
-- **No network calls**: The plugin MUST NOT phone home, fetch remote
-  resources, or require internet connectivity. All functionality MUST
-  work fully offline.
+- **Network access**: The plugin MUST NOT phone home, fetch remote
+  resources during startup, or require internet connectivity for
+  baseline functionality. Optional user-configured provider
+  integrations MAY make outbound requests only after explicit user
+  opt-in, valid user-supplied credentials, and a user-initiated
+  workflow. Such requests MUST minimize outbound data, MUST avoid
+  startup or background calls, and MUST preserve full offline behavior
+  for all non-opted-in workflows.
 - **File I/O**: Use `this.app.vault.adapter.read()` /
   `adapter.write()` and `this.app.vault.create()` /
   `vault.modify()`. Never `require('fs')`.
@@ -87,9 +112,13 @@ optimization strategy.
 
 - **Language**: TypeScript, compiled with esbuild.
 - **Package manager**: Bun.
-- **Testing**: Manual testing inside Obsidian (desktop + Android) is the
-  primary validation method. Automated unit tests for pure logic
-  functions are encouraged but MUST NOT depend on Node.js-only APIs.
+- **Testing**: Manual testing inside Obsidian desktop plus at least one
+  mobile Obsidian runtime is the primary validation method for UI,
+  storage, and networking behavior. Android validation plus mobile-safe
+  API review is acceptable for ordinary plugin changes when iOS hardware
+  is unavailable; iOS validation is mandatory for iOS-gated or
+  iOS-risky behavior. Automated unit tests for pure logic functions are
+  encouraged but MUST NOT depend on Node.js-only APIs.
 - **Releases**: GitHub Actions workflow producing `main.js`,
   `manifest.json`, `styles.css` as release assets.
 - **One change at a time**: Match the PersOS philosophy — each PR
@@ -108,4 +137,4 @@ comply with these principles.
 - **Compliance** is verified during specification and plan reviews via
   the Constitution Check gate in plan documents.
 
-**Version**: 1.0.0 | **Ratified**: 2026-04-15 | **Last Amended**: 2026-04-15
+**Version**: 2.1.0 | **Ratified**: 2026-04-15 | **Last Amended**: 2026-04-23
