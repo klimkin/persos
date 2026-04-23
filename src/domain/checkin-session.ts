@@ -2,7 +2,7 @@ import { DailyEntry } from "./daily-entry";
 import { DefinitionRegistry, orderedCheckinMetrics, signalsForMetric } from "./definitions";
 import { CURRENT_SCHEMA_VERSION } from "../storage/migrations";
 
-type SessionStage = "score" | "signals" | "story";
+type SessionStage = "score" | "story";
 
 interface SessionState {
   index: number;
@@ -73,10 +73,6 @@ export class CheckinSession {
   setScore(metricId: string, score: number): void {
     this.scores.set(metricId, score);
     this.skipped.delete(metricId);
-    const threshold = this.registry.signalThreshold;
-    if (score > threshold) {
-      this.signalSelections.delete(metricId);
-    }
   }
 
   skipCurrent(): void {
@@ -97,7 +93,11 @@ export class CheckinSession {
     } else {
       set.delete(signalId);
     }
-    this.signalSelections.set(metricId, set);
+    if (set.size > 0) {
+      this.signalSelections.set(metricId, set);
+    } else {
+      this.signalSelections.delete(metricId);
+    }
   }
 
   availableSignals(metricId: string) {
@@ -120,15 +120,6 @@ export class CheckinSession {
     if (!metric) {
       return;
     }
-    if (this.current.stage === "score") {
-      const score = this.scores.get(metric.id);
-      if (typeof score === "number" && score <= this.registry.signalThreshold && this.availableSignals(metric.id).length) {
-        this.history.push({ ...this.current });
-        this.current = { index: this.current.index, stage: "signals" };
-        return;
-      }
-    }
-
     this.history.push({ ...this.current });
     const nextIndex = this.current.index + 1;
     if (nextIndex >= this.metrics.length) {

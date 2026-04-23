@@ -13,4 +13,17 @@ describe("dashboard signal summary", () => {
     expect(findings[0]?.signalId).toBe("afternoon-crash");
     expect(findings[0]?.totalCount).toBe(2);
   });
+
+  it("counts flagged signals from a high-score day the same as any other flagged signal", () => {
+    const entries = [
+      makeDailyEntry("2026-04-14", { "sleep-quality": 5 }, ["afternoon-crash"]),
+      makeDailyEntry("2026-04-15", { "sleep-quality": 4 }, ["afternoon-crash"])
+    ];
+
+    const finding = buildSignalFrequencyFindings(entries, DEFAULT_REGISTRY).find(
+      (item) => item.signalId === "afternoon-crash"
+    );
+
+    expect(finding?.totalCount).toBe(2);
+  });
 });

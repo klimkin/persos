@@ -4,24 +4,15 @@ import { DEFAULT_REGISTRY } from "../../../src/domain/definitions";
 import { CURRENT_SCHEMA_VERSION } from "../../../src/storage/migrations";
 
 describe("CheckinSession", () => {
-  it("branches into signal stage for low scores", () => {
+  it("returns the current registry cues for a metric in registry order", () => {
     const session = new CheckinSession(DEFAULT_REGISTRY);
-    const metric = session.getCurrentMetric();
-    expect(metric?.id).toBe("sleep-quality");
-    session.setScore(metric!.id, 1);
-    session.advance();
-    expect(session.getStage()).toBe("signals");
-  });
-
-  it("branches into signal stage for metrics that were previously unsignaled", () => {
-    const session = new CheckinSession(DEFAULT_REGISTRY);
-    session.setScore("sleep-quality", 4);
-    session.advance();
-    const metric = session.getCurrentMetric();
-    expect(metric?.id).toBe("sleep-duration");
-    session.setScore(metric!.id, 2);
-    session.advance();
-    expect(session.getStage()).toBe("signals");
+    expect(session.availableSignals("sleep-quality").map((signal) => signal.id)).toEqual([
+      "non-restorative-sleep",
+      "afternoon-crash",
+      "late-caffeine-dependence",
+      "high-sleep-latency",
+      "frequent-wakeups"
+    ]);
   });
 
   it("stores skipped metrics as missing in the built entry", () => {

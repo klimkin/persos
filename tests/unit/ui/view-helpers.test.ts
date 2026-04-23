@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { renderWithBoundary } from "../../../src/ui/views/view-helpers";
+import { renderEntrySummary, renderWithBoundary } from "../../../src/ui/views/view-helpers";
 import { RecordingLogger } from "../../support/recording-logger";
+import { makeDailyEntry } from "../../fixtures/daily-entry-fixtures";
 
 class FakeElement {
   children: FakeElement[] = [];
@@ -30,6 +31,15 @@ class FakeElement {
 }
 
 describe("renderWithBoundary", () => {
+  it("includes flagged signals in the day summary", () => {
+    const container = new FakeElement();
+    const entry = makeDailyEntry("2026-04-15", { "sleep-quality": 5 }, ["afternoon-crash"]);
+
+    renderEntrySummary(container as never, entry);
+
+    expect(container.children.map((child) => child.text)).toContain("Flagged signals: afternoon-crash");
+  });
+
   it("renders success output", async () => {
     const container = new FakeElement();
 

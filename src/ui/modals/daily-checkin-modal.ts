@@ -37,12 +37,7 @@ export class DailyCheckinModal extends Modal {
     const card = contentEl.createDiv({ cls: "persos-card persos-stack" });
     card.createEl("h3", { text: metric.displayName });
     card.createEl("p", { cls: "persos-muted", text: metric.hint });
-
-    if (this.session.getStage() === "score") {
-      this.renderScoreStep(card, metric.id);
-    } else {
-      this.renderSignalStep(card, metric.id);
-    }
+    this.renderScoreStep(card, metric.id);
   }
 
   private renderScoreStep(container: HTMLElement, metricId: string): void {
@@ -59,6 +54,25 @@ export class DailyCheckinModal extends Modal {
       if (currentScore === score) {
         button.buttonEl.addClass("is-selected");
       }
+    }
+
+    const signals = this.session.availableSignals(metricId);
+    if (signals.length > 0) {
+      container.createEl("p", {
+        cls: "persos-muted",
+        text: "Optional cues: flag any signals that fit before you continue."
+      });
+      const selected = new Set(this.session.getSelectedSignals(metricId));
+      const signalList = container.createDiv({ cls: "persos-list persos-checkin-signals" });
+      signals.forEach((signal) => {
+        const row = signalList.createDiv({ cls: "persos-list-item persos-checkin-signal-row" });
+        const input = row.createEl("input", { type: "checkbox" });
+        input.checked = selected.has(signal.id);
+        input.addEventListener("change", () => {
+          this.session.toggleSignal(metricId, signal.id, input.checked);
+        });
+        row.createSpan({ text: signal.displayName });
+      });
     }
 
     const actions = container.createDiv({ cls: "persos-action-row" });
@@ -79,38 +93,6 @@ export class DailyCheckinModal extends Modal {
       .setButtonText("Next")
       .setCta()
       .setDisabled(typeof currentScore !== "number")
-      .onClick(() => {
-        this.session.advance();
-        void this.render();
-      });
-  }
-
-  private renderSignalStep(container: HTMLElement, metricId: string): void {
-    container.createEl("p", {
-      text: "Select any signals that applied before continuing."
-    });
-    const selected = new Set(this.session.getSelectedSignals(metricId));
-    const signalList = container.createDiv({ cls: "persos-list" });
-    this.session.availableSignals(metricId).forEach((signal) => {
-      const row = signalList.createDiv({ cls: "persos-list-item" });
-      const input = row.createEl("input", { type: "checkbox" });
-      input.checked = selected.has(signal.id);
-      input.addEventListener("change", () => {
-        this.session.toggleSignal(metricId, signal.id, input.checked);
-      });
-      row.createSpan({ text: signal.displayName });
-    });
-
-    const actions = container.createDiv({ cls: "persos-action-row" });
-    new ButtonComponent(actions)
-      .setButtonText("Back")
-      .onClick(() => {
-        this.session.goBack();
-        void this.render();
-      });
-    new ButtonComponent(actions)
-      .setButtonText("Continue")
-      .setCta()
       .onClick(() => {
         this.session.advance();
         void this.render();

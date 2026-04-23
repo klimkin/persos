@@ -57,6 +57,7 @@ export class ItemView {
 export class WorkspaceLeaf {}
 
 export class Modal {
+  modalEl = createElementShim();
   contentEl = createElementShim();
 
   constructor(public app: unknown) {}
@@ -81,24 +82,41 @@ export class Notice {
 export class ButtonComponent {
   text = "";
   clickHandler: (() => unknown) | null = null;
+  disabled = false;
+  buttonEl: ReturnType<typeof createElementShim>;
 
-  constructor(public containerEl: unknown) {}
+  constructor(public containerEl: unknown) {
+    const parent = containerEl as ReturnType<typeof createElementShim>;
+    this.buttonEl = typeof parent?.createEl === "function" ? parent.createEl("button") : createElementShim("button");
+  }
 
   setButtonText(value: string): this {
     this.text = value;
+    this.buttonEl.setText(value);
     return this;
   }
 
   setCta(): this {
+    this.buttonEl.addClass("mod-cta");
+    return this;
+  }
+
+  setDisabled(value: boolean): this {
+    this.disabled = value;
+    this.buttonEl.disabled = value;
     return this;
   }
 
   onClick(handler: () => unknown): this {
     this.clickHandler = handler;
+    this.buttonEl.addEventListener("click", handler);
     return this;
   }
 
   click(): unknown {
+    if (this.disabled) {
+      return undefined;
+    }
     return this.clickHandler?.();
   }
 }
@@ -330,22 +348,61 @@ export async function requestUrl(): Promise<never> {
   throw new Error("requestUrl was not mocked.");
 }
 
-function createElementShim() {
+function createElementShim(tag = "div") {
+  const classes = new Set<string>();
+  const listeners: Record<string, Array<() => void>> = {};
   return {
+    tag,
+    text: "",
+    cls: "",
+    type: tag === "input" ? "text" : "",
+    value: "",
+    checked: false,
+    disabled: false,
     children: [] as unknown[],
     empty() {
       this.children = [];
       Setting.clear();
     },
-    addClass() {},
-    setText() {},
-    createDiv() {
-      const child = createElementShim();
-      this.children.push(child);
-      return child;
+    addClass(value: string) {
+      value
+        .split(/\s+/)
+        .filter(Boolean)
+        .forEach((name) => classes.add(name));
+      this.cls = [...classes].join(" ");
     },
-    createEl() {
-      const child = createElementShim();
+    setText(value: string) {
+      this.text = value;
+    },
+    addEventListener(event: string, handler: () => void) {
+      listeners[event] = [...(listeners[event] ?? []), handler];
+    },
+    dispatchEvent(event: { type: string }) {
+      for (const handler of listeners[event.type] ?? []) {
+        handler();
+      }
+      return true;
+    },
+    click() {
+      this.dispatchEvent({ type: "click" });
+    },
+    createDiv(options?: { text?: string; cls?: string }) {
+      return this.createEl("div", options);
+    },
+    createSpan(options?: { text?: string; cls?: string }) {
+      return this.createEl("span", options);
+    },
+    createEl(tagName = "div", options?: { text?: string; cls?: string; type?: string }) {
+      const child = createElementShim(tagName);
+      if (options?.text) {
+        child.setText(options.text);
+      }
+      if (options?.cls) {
+        child.addClass(options.cls);
+      }
+      if (options?.type) {
+        child.type = options.type;
+      }
       this.children.push(child);
       return child;
     }

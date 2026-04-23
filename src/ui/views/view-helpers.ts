@@ -34,6 +34,12 @@ export function renderEntrySummary(container: HTMLElement, entry: DailyEntry): v
   if (entry.story) {
     container.createEl("p", { text: entry.story });
   }
+  if (entry.meta.flaggedSignalIds.length) {
+    container.createEl("p", {
+      cls: "persos-muted",
+      text: `Flagged signals: ${entry.meta.flaggedSignalIds.join(", ")}`
+    });
+  }
 }
 
 export async function renderWithBoundary(

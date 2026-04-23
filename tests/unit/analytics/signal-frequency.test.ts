@@ -25,4 +25,19 @@ describe("signal frequency", () => {
     expect(findings.map((finding) => finding.signalId)).toContain("afternoon-crash");
     expect(findings.map((finding) => finding.signalId)).not.toContain("removed-signal");
   });
+
+  it("counts and co-occurs flagged signals from high-score days", () => {
+    const entries = [
+      makeDailyEntry("2026-04-10", { "sleep-quality": 5 }, ["afternoon-crash", "late-caffeine-dependence"]),
+      makeDailyEntry("2026-04-11", { "sleep-quality": 4 }, ["afternoon-crash", "late-caffeine-dependence"]),
+      makeDailyEntry("2026-04-12", { "sleep-quality": 5 }, ["afternoon-crash"])
+    ];
+
+    const finding = buildSignalFrequencyFindings(entries, DEFAULT_REGISTRY).find(
+      (item) => item.signalId === "afternoon-crash"
+    );
+
+    expect(finding?.totalCount).toBe(3);
+    expect(finding?.cooccurringSignalIds).toContain("late-caffeine-dependence");
+  });
 });

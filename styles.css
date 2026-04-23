@@ -89,6 +89,26 @@
   padding: 0.7rem;
 }
 
+.persos-checkin-signals {
+  gap: 0.65rem;
+}
+
+.persos-checkin-signal-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.persos-checkin-signal-row input {
+  margin: 0.1rem 0 0;
+  flex: 0 0 auto;
+}
+
+.persos-checkin-signal-row span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .persos-detail {
   border-top: 1px solid var(--persos-border);
   padding-top: 0.75rem;
@@ -139,5 +159,9 @@
   .persos-action-row {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .persos-checkin-signal-row {
+    gap: 0.6rem;
   }
 }
